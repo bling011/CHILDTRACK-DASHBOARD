@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Student QR Code Registration</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- html2canvas for exporting ID card with QR -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    color: #fff;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  /* Background with nature image */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=2560&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -1;
+    transition: filter 0.3s ease;
+  }
+
+  /* Fallback gradient */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, #8B7355 0%, #D4A574 50%, #8B7355 100%);
+    z-index: -2;
+  }
+
+  /* Dark mode styles */
+  body.dark::before {
+    filter: brightness(0.4) contrast(1.1);
+  }
+
+  body.dark::after {
+    background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1e 50%, #1a1a2e 100%);
+  }
+
+  /* Green header bar */
+  .header-bar {
+    background: linear-gradient(180deg, #2d5016 0%, #3d6b1f 100%);
+    height: 80px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    transition: background 0.3s ease;
+  }
+
+  body.dark .header-bar {
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .logo-header {
+    height: 55px;
+    width: auto;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  }
+
+  body.dark .logo-header {
+    filter: drop-shadow(0 2px 4px rgba(255, 255, 255, 0.2));
+  }
+
+  .header-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    flex: 1;
+    text-align: center;
+  }
+
+  body.dark .header-title {
+    color: #e0e0e0;
+  }
+
+  .toggle-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    transition: all 0.3s ease;
+  }
+
+  .toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+  }
+
+  body.dark .toggle-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .main-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1400px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 50px 60px;
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+    color: #333;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  body.dark .container {
+    background: rgba(30, 30, 46, 0.95);
+    color: #e0e0e0;
+  }
+
+  .logo-container {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .logo-container img {
+    width: 120px;
+    height: auto;
+  }
+
+  h1 {
+    font-size: 28px;
+    margin-bottom: 12px;
+    color: #2d5016;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  body.dark h1 {
+    color: #4a9eff;
+  }
+
+  h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #2d5016;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  body.dark h2 {
+    color: #4a9eff;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin-top: 20px;
+    margin-bottom: 12px;
+    color: #2d5016;
+    text-align: left;
+    font-weight: 700;
+  }
+
+  body.dark h3 {
+    color: #4a9eff;
+  }
+
+  .muted {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 30px;
+  }
+
+  body.dark .muted {
+    color: #a0a0a0;
+  }
+
+  .small {
+    font-size: 0.9rem;
+    color: #666;
+    font-weight: 600;
+    display: block;
+    text-align: left;
+    margin-bottom: 6px;
+  }
+
+  body.dark .small {
+    color: #b0b0b0;
+  }
+
+  .form-section {
+    background: rgba(45, 80, 22, 0.05);
+    padding: 24px;
+    border-radius: 12px;
+    border: 1.5px solid #2d5016;
+    margin-bottom: 24px;
+    transition: all 0.3s ease;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 24px;
+  }
+
+  .form-grid .form-section {
+    margin-bottom: 0;
+  }
+
+  body.dark .form-section {
+    background: rgba(74, 158, 255, 0.05);
+    border-color: #4a9eff;
+  }
+
+  input[type="text"], 
+  input[type="email"], 
+  input[type="password"], 
+  select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: 2px solid #d0d0d0;
+    margin-bottom: 16px;
+    background: #fff;
+    color: #333;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.3s ease;
+  }
+
+  input[type="text"]:focus, 
+  input[type="email"]:focus, 
+  input[type="password"]:focus, 
+  select:focus {
+    border: 2px solid #2d5016;
+    outline: none;
+  }
+
+  body.dark input[type="text"], 
+  body.dark input[type="email"], 
+  body.dark input[type="password"], 
+  body.dark select {
+    background: #2a2a3e;
+    border: 2px solid #3a3a4e;
+    color: #e0e0e0;
+  }
+
+  body.dark input[type="text"]:focus, 
+  body.dark input[type="email"]:focus, 
+  body.dark input[type="password"]:focus, 
+  body.dark select:focus {
+    border: 2px solid #4a9eff;
+  }
+
+  body.dark input::placeholder {
+    color: #7a7a8e;
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  body.dark select option {
+    background: #2a2a3e;
+    color: #e0e0e0;
+  }
+
+  .button-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    justify-content: center;
+  }
+
+  .button-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .button-column button {
+    width: 100%;
+  }
+
+  button {
+    background: #2d5016;
+    color: #fff;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 15px;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background: #1f3a0f;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(45, 80, 22, 0.3);
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  body.dark button {
+    background: #4a9eff;
+    color: #fff;
+  }
+
+  body.dark button:hover {
+    background: #3a8eef;
+    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.4);
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    padding-top: 80px;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.7);
+  }
+
+  .modal-content {
+    background-color: #fff;
+    margin: auto;
+    padding: 30px;
+    border: 2px solid #2d5016;
+    width: 95%;
+    max-width: 900px;
+    border-radius: 12px;
+    text-align: center;
+    color: #333;
+    transition: all 0.3s ease;
+  }
+
+  body.dark .modal-content {
+    background-color: #1e1e2e;
+    border-color: #4a9eff;
+    color: #e0e0e0;
+  }
+
+  .modal h2 {
+    color: #2d5016;
+    margin-bottom: 24px;
+    font-size: 24px;
+  }
+
+  body.dark .modal h2 {
+    color: #4a9eff;
+  }
+
+  .qr-set {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .qr-box {
+    text-align: center;
+    cursor: pointer;
+    background: rgba(45, 80, 22, 0.05);
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid #2d5016;
+    transition: all 0.3s ease;
+  }
+
+  body.dark .qr-box {
+    background: rgba(74, 158, 255, 0.05);
+    border-color: #4a9eff;
+  }
+
+  .qr-box:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(45, 80, 22, 0.2);
+  }
+
+  body.dark .qr-box:hover {
+    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.2);
+  }
+
+  .qr-box h3 {
+    color: #2d5016;
+    margin-top: 12px;
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  body.dark .qr-box h3 {
+    color: #4a9eff;
+  }
+
+  .qr-box p {
+    color: #666;
+    font-size: 0.9rem;
+    margin: 4px 0;
+  }
+
+  body.dark .qr-box p {
+    color: #b0b0b0;
+  }
+
+  .close {
+    color: #666;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  body.dark .close {
+    color: #b0b0b0;
+  }
+
+  .close:hover {
+    color: #2d5016;
+  }
+
+  body.dark .close:hover {
+    color: #4a9eff;
+  }
+
+  /* Wallet Style ID Card - WIDER DESIGN */
+  .id-card {
+    background: linear-gradient(135deg, #2a2b2d 0%, #1a1b1d 100%);
+    color: #fafbfc;
+    width: 100%;
+    max-width: 700px;
+    min-height: 280px;
+    border-radius: 16px;
+    padding: 32px 40px;
+    margin: 20px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+    border: 4px solid #2d5016;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative corner elements */
+  .id-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle at top left, rgba(45, 80, 22, 0.2) 0%, transparent 70%);
+  }
+
+  .id-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle at bottom right, rgba(45, 80, 22, 0.2) 0%, transparent 70%);
+  }
+
+  body.dark .id-card {
+    background: linear-gradient(135deg, #1e1e2e 0%, #0e0e1e 100%);
+    border-color: #4a9eff;
+  }
+
+  body.dark .id-card::before {
+    background: radial-gradient(circle at top left, rgba(74, 158, 255, 0.2) 0%, transparent 70%);
+  }
+
+  body.dark .id-card::after {
+    background: radial-gradient(circle at bottom right, rgba(74, 158, 255, 0.2) 0%, transparent 70%);
+  }
+
+  .id-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 60%;
+    z-index: 1;
+  }
+
+  .id-left img {
+    width: 120px;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+  }
+
+  .id-left h3 {
+    margin-bottom: 8px;
+    color: #2d5016;
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: left;
+  }
+
+  body.dark .id-left h3 {
+    color: #4a9eff;
+  }
+
+  .id-left p {
+    margin: 4px 0;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .id-left p strong {
+    font-size: 1.2rem;
+    color: #fff;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .id-right {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 1;
+  }
+
+  .id-right img {
+    width: 140px;
+    height: 140px;
+    border: 3px solid #fff;
+    border-radius: 8px;
+    background: white;
+    padding: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  body.dark .id-right img {
+    border-color: #4a9eff;
+    background: white;
+  }
+
+  .scan-text {
+    color: #999;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .id-card-box {
+    margin-bottom: 30px;
+    width: 100%;
+  }
+
+  .id-card-box button {
+    width: 100%;
+    max-width: 300px;
+    margin: 16px auto 0;
+    display: block;
+  }
+
+  /* Success/Error Messages */
+  .success-message {
+    background: #2d5016;
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  body.dark .success-message {
+    background: #4a9eff;
+  }
+
+  .error-message {
+    background: #dc3545;
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .header-bar {
+      height: 60px;
+      padding: 0 20px;
+    }
+
+    .logo-header {
+      height: 40px;
+    }
+
+    .header-title {
+      font-size: 16px;
+    }
+
+    .container {
+      padding: 30px 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .button-row {
+      flex-direction: column;
+    }
+
+    button {
+      width: 100%;
+    }
+
+    .qr-set {
+      flex-direction: column;
+    }
+
+    .id-card {
+      max-width: 100%;
+      padding: 24px;
+      min-height: 240px;
+    }
+
+    .id-left {
+      max-width: 55%;
+    }
+
+    .id-left img {
+      width: 90px;
+    }
+
+    .id-left h3 {
+      font-size: 1.1rem;
+    }
+
+    .id-left p {
+      font-size: 0.9rem;
+    }
+
+    .id-left p strong {
+      font-size: 1rem;
+    }
+
+    .id-right img {
+      width: 110px;
+      height: 110px;
+    }
+  }
+  </style>
+</head>
+<body>
+  <!-- Header Bar -->
+  <div class="header-bar">
+    <div class="header-content">
+      <img src="LOGO-CT-removebg-preview.png" alt="ChildTrack Logo" class="logo-header">
+      <div class="header-title">Student QR Registration System</div>
+      <button class="toggle-btn" id="darkModeBtn" title="Toggle Dark Mode">🌙</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="container">
+      <div class="logo-container">
+        <img src="LOGO-CT-removebg-preview.png" alt="ChildTrack" />
+      </div>
+
+      <h1>Student QR Code Registration</h1>
+      <p class="muted">Register students and generate QR codes for ChildTrack attendance system</p>
+
+      <!-- Two-column layout for forms -->
+      <div class="form-grid">
+        <!-- Left Column: Student Information + Buttons -->
+        <div class="form-section">
+          <h2>Student Information</h2>
+          
+          <label class="small">LRN (Learner Reference Number)</label>
+          <input id="lrnInput" type="text" placeholder="Enter LRN" />
+
+          <label class="small">Student Full Name</label>
+          <input id="nameInput" type="text" placeholder="Enter full name" />
+
+          <label class="small">Gender</label>
+          <select id="genderInput">
+            <option value="">-- Select Gender --</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+
+          <!-- Buttons in the negative space -->
+          <div class="button-column">
+            <button onclick="generateIDs()">🪪 Generate ID Cards</button>
+            <button onclick="downloadAllQRCodes()">📥 Download All QR</button>
+            <button onclick="downloadAllRegistrations()">💾 Export CSV</button>
+            <button onclick="goToDashboard()">📊 Go to Dashboard</button>
+          </div>
+        </div>
+
+        <!-- Right Column: Parent & Guardian Information -->
+        <div class="form-section">
+          <h2>Parent & Guardian Information</h2>
+          
+          <h3>Parent 1</h3>
+          <input id="parent1Name" type="text" placeholder="Parent 1 Name" />
+          <input id="parent1Contact" type="text" placeholder="Parent 1 Contact Number" />
+
+          <h3>Parent 2</h3>
+          <input id="parent2Name" type="text" placeholder="Parent 2 Name" />
+          <input id="parent2Contact" type="text" placeholder="Parent 2 Contact Number" />
+
+          <h3>Guardian</h3>
+          <input id="guardianName" type="text" placeholder="Guardian Name" />
+          <input id="guardianContact" type="text" placeholder="Guardian Contact Number" />
+        </div>
+      </div>
+
+      <div id="statusMsg"></div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2>Generated QR Codes</h2>
+      <div class="qr-set">
+        <div class="qr-box" id="qrParent1Container">
+          <div id="qrParent1"></div>
+          <h3>Parent 1</h3>
+          <p id="parent1Info"></p>
+        </div>
+        <div class="qr-box" id="qrParent2Container">
+          <div id="qrParent2"></div>
+          <h3>Parent 2</h3>
+          <p id="parent2Info"></p>
+        </div>
+        <div class="qr-box" id="qrGuardianContainer">
+          <div id="qrGuardian"></div>
+          <h3>Guardian</h3>
+          <p id="guardianInfo"></p>
+        </div>
+      </div>
+      <p class="muted">Click on any QR code to download</p>
+    </div>
+  </div>
+
+  <!-- ID Card Modal -->
+  <div id="idModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeIDModal()">&times;</span>
+      <h2>Generated ID Cards</h2>
+      <div id="idCardContent"></div>
+    </div>
+  </div>
+
+<script>
+// Dark Mode Toggle
+const darkModeBtn = document.getElementById('darkModeBtn');
+const savedTheme = localStorage.getItem('theme');
+
+if (savedTheme === 'dark') {
+  document.body.classList.add('dark');
+  darkModeBtn.textContent = "☀️";
+  darkModeBtn.setAttribute('title', 'Toggle Light Mode');
+}
+
+darkModeBtn.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  darkModeBtn.textContent = isDark ? "☀️" : "🌙";
+  darkModeBtn.setAttribute('title', isDark ? 'Toggle Light Mode' : 'Toggle Dark Mode');
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
+// API Configuration
+const API_BASE = "https://childtrack-backend.onrender.com/api/parents-guardians";
+
+/* ---------- Local Storage ---------- */
+function saveRegistration(data) {
+  const regs = loadRegistrations();
+  regs.push(data);
+  localStorage.setItem("registrations", JSON.stringify(regs));
+}
+
+function loadRegistrations() {
+  const data = localStorage.getItem("registrations");
+  return data ? JSON.parse(data) : [];
+}
+
+/* ---------- Register Student ---------- */
+async function registerStudent() {
+  const lrn = document.getElementById("lrnInput").value.trim();
+  const studentName = document.getElementById("nameInput").value.trim();
+  const gender = document.getElementById("genderInput").value;
+  const parent1Name = document.getElementById("parent1Name").value.trim();
+  const parent1Contact = document.getElementById("parent1Contact").value.trim();
+  const parent2Name = document.getElementById("parent2Name").value.trim();
+  const parent2Contact = document.getElementById("parent2Contact").value.trim();
+  const guardianName = document.getElementById("guardianName").value.trim();
+  const guardianContact = document.getElementById("guardianContact").value.trim();
+  const statusMsg = document.getElementById("statusMsg");
+
+  if (!lrn || !studentName || !gender || !parent1Name || !parent1Contact || !parent2Name || !parent2Contact || !guardianName || !guardianContact) {
+    statusMsg.innerHTML = '<div class="error-message">❌ Please fill in all fields</div>';
+    return;
+  }
+
+  const payload = {
+    lrn: lrn,
+    student_name: studentName,
+    gender: gender,
+    parents_guardians: [
+      { role: "Parent 1", name: parent1Name, contact_number: parent1Contact },
+      { role: "Parent 2", name: parent2Name, contact_number: parent2Contact },
+      { role: "Guardian", name: guardianName, contact_number: guardianContact }
+    ]
+  };
+
+  try {
+    const response = await fetch(API_BASE + "/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      statusMsg.innerHTML = '<div class="success-message">✅ Student registered successfully!</div>';
+      
+      // Save locally
+      saveRegistration({
+        lrn, student: studentName, gender,
+        parent1: parent1Name, parent1Contact,
+        parent2: parent2Name, parent2Contact,
+        guardian: guardianName, guardianContact
+      });
+
+      setTimeout(() => {
+        statusMsg.innerHTML = "";
+      }, 3000);
+    } else {
+      const errorData = await response.json();
+      statusMsg.innerHTML = `<div class="error-message">❌ Error: ${errorData.error || 'Registration failed'}</div>`;
+    }
+  } catch (error) {
+    console.error("Registration error:", error);
+    statusMsg.innerHTML = '<div class="error-message">❌ Network error. Please try again.</div>';
+  }
+}
+
+/* ---------- Generate QR Codes ---------- */
+function generateQRCodes() {
+  const lrn = document.getElementById("lrnInput").value.trim();
+  const studentName = document.getElementById("nameInput").value.trim();
+  const gender = document.getElementById("genderInput").value;
+  const p1Name = document.getElementById("parent1Name").value.trim();
+  const p1Contact = document.getElementById("parent1Contact").value.trim();
+  const p2Name = document.getElementById("parent2Name").value.trim();
+  const p2Contact = document.getElementById("parent2Contact").value.trim();
+  const gName = document.getElementById("guardianName").value.trim();
+  const gContact = document.getElementById("guardianContact").value.trim();
+
+  if (!lrn || !studentName || !gender || !p1Name || !p1Contact || !p2Name || !p2Contact || !gName || !gContact) {
+    alert("Please fill in all fields first.");
+    return;
+  }
+
+  // Clear previous QR codes
+  document.getElementById("qrParent1").innerHTML = "";
+  document.getElementById("qrParent2").innerHTML = "";
+  document.getElementById("qrGuardian").innerHTML = "";
+
+  // Create contacts array with all three contact numbers
+  const contactsArray = [p1Contact, p2Contact, gContact];
+
+  // Create QR data objects matching the exact format
+  const qrDataParent1 = {
+    lrn: lrn,
+    student: studentName,
+    gender: gender === "Male" ? "M" : "F",
+    role: "Parent 1",
+    name: p1Name,
+    contacts: contactsArray
+  };
+
+  const qrDataParent2 = {
+    lrn: lrn,
+    student: studentName,
+    gender: gender === "Male" ? "M" : "F",
+    role: "Parent 2",
+    name: p2Name,
+    contacts: contactsArray
+  };
+
+  const qrDataGuardian = {
+    lrn: lrn,
+    student: studentName,
+    gender: gender === "Male" ? "M" : "F",
+    role: "Guardian",
+    name: gName,
+    contacts: contactsArray
+  };
+
+  // Generate QR codes with JSON stringified data
+  new QRCode(document.getElementById("qrParent1"), {
+    text: JSON.stringify(qrDataParent1),
+    width: 200,
+    height: 200
+  });
+
+  new QRCode(document.getElementById("qrParent2"), {
+    text: JSON.stringify(qrDataParent2),
+    width: 200,
+    height: 200
+  });
+
+  new QRCode(document.getElementById("qrGuardian"), {
+    text: JSON.stringify(qrDataGuardian),
+    width: 200,
+    height: 200
+  });
+
+  // Update info
+  document.getElementById("parent1Info").textContent = `${p1Name} - ${studentName}`;
+  document.getElementById("parent2Info").textContent = `${p2Name} - ${studentName}`;
+  document.getElementById("guardianInfo").textContent = `${gName} - ${studentName}`;
+
+  // Show modal
+  document.getElementById("qrModal").style.display = "block";
+
+  // Add download functionality
+  setTimeout(() => {
+    ["qrParent1", "qrParent2", "qrGuardian"].forEach(id => {
+      const qrContainer = document.getElementById(id);
+      const img = qrContainer.querySelector("img");
+      if (img) {
+        qrContainer.style.cursor = "pointer";
+        qrContainer.onclick = () => {
+          const link = document.createElement("a");
+          link.download = `${id}.png`;
+          link.href = img.src;
+          link.click();
+        };
+      }
+    });
+  }, 500);
+}
+
+/* ---------- Generate ID Cards ---------- */
+function generateIDs() {
+  const lrn = document.getElementById("lrnInput").value.trim();
+  const studentName = document.getElementById("nameInput").value.trim();
+  const gender = document.getElementById("genderInput").value;
+  const p1Name = document.getElementById("parent1Name").value.trim();
+  const p1Contact = document.getElementById("parent1Contact").value.trim();
+  const p2Name = document.getElementById("parent2Name").value.trim();
+  const p2Contact = document.getElementById("parent2Contact").value.trim();
+  const gName = document.getElementById("guardianName").value.trim();
+  const gContact = document.getElementById("guardianContact").value.trim();
+
+  if (!lrn || !studentName || !gender || !p1Name || !p1Contact || !p2Name || !p2Contact || !gName || !gContact) {
+    alert("Please fill in all fields first.");
+    return;
+  }
+
+  // First generate QR codes if not already done
+  generateQRCodes();
+
+  setTimeout(() => {
+    const container = document.getElementById("idCardContent");
+    container.innerHTML = "";
+
+    [
+      { role: "Parent 1", name: p1Name, contact: p1Contact, qrId: "qrParent1" },
+      { role: "Parent 2", name: p2Name, contact: p2Contact, qrId: "qrParent2" },
+      { role: "Guardian", name: gName, contact: gContact, qrId: "qrGuardian" }
+    ].forEach(item => {
+      const qrEl = document.getElementById(item.qrId);
+      const qrImg = qrEl ? qrEl.querySelector("img") : null;
+      if (!qrImg) {
+        alert("Please wait for QR codes to generate!");
+        return;
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "id-card-box";
+
+      const card = document.createElement("div");
+      card.className = "id-card";
+      card.innerHTML = `
+        <div class="id-left">
+          <img src="LOGO-CT-removebg-preview.png" alt="Logo" />
+          <h3>${item.role}</h3>
+          <p>ChildTrack Access Card</p>
+          <p><strong>${item.name}</strong></p>
+          <p>Contact: ${item.contact}</p>
+          <p>Student: ${studentName}</p>
+          <p>LRN: ${lrn}</p>
+        </div>
+        <div class="id-right">
+          <img src="${qrImg.src}" alt="QR Code" />
+          <span class="scan-text">Scan to Access</span>
+        </div>
+      `;
+
+      const btn = document.createElement("button");
+      btn.textContent = `📥 Download ${item.role} ID Card`;
+      btn.onclick = () => exportIDCard(card, `${item.role}_ID_Card.png`);
+
+      wrapper.appendChild(card);
+      wrapper.appendChild(btn);
+      container.appendChild(wrapper);
+    });
+
+    // Close QR modal and show ID modal
+    document.getElementById("qrModal").style.display = "none";
+    document.getElementById("idModal").style.display = "block";
+  }, 1000);
+}
+
+function waitForImages(element) {
+  const images = element.getElementsByTagName('img');
+  const promises = Array.from(images).map(img => {
+    if (img.complete) return Promise.resolve();
+    return new Promise(resolve => {
+      img.onload = resolve;
+      img.onerror = resolve;
+    });
+  });
+  return Promise.all(promises);
+}
+
+async function exportIDCard(card, filename) {
+  try {
+    await waitForImages(card);
+    const canvas = await html2canvas(card, { 
+      backgroundColor: null, 
+      scale: 3,
+      logging: false,
+      useCORS: true
+    });
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = canvas.toDataURL();
+    link.click();
+  } catch (error) {
+    console.error("Export error:", error);
+    alert("Error exporting ID card. Please try again.");
+  }
+}
+
+/* ---------- Download All QR Codes ---------- */
+function downloadAllQRCodes() {
+  const lrn = document.getElementById("lrnInput").value.trim();
+  const studentName = document.getElementById("nameInput").value.trim();
+  const gender = document.getElementById("genderInput").value;
+  const p1Name = document.getElementById("parent1Name").value.trim();
+  const p1Contact = document.getElementById("parent1Contact").value.trim();
+  const p2Name = document.getElementById("parent2Name").value.trim();
+  const p2Contact = document.getElementById("parent2Contact").value.trim();
+  const gName = document.getElementById("guardianName").value.trim();
+  const gContact = document.getElementById("guardianContact").value.trim();
+
+  if (!lrn || !studentName || !gender || !p1Name || !p1Contact || !p2Name || !p2Contact || !gName || !gContact) {
+    alert("Please fill in all fields first.");
+    return;
+  }
+
+  // Generate QR codes first
+  generateQRCodes();
+  
+  setTimeout(() => {
+    ["qrParent1", "qrParent2", "qrGuardian"].forEach((id, index) => {
+      const qrContainer = document.getElementById(id);
+      const img = qrContainer.querySelector("img");
+      if (img) {
+        setTimeout(() => {
+          const link = document.createElement("a");
+          link.download = `${id}.png`;
+          link.href = img.src;
+          link.click();
+        }, index * 300);
+      }
+    });
+  }, 1000);
+}
+
+/* ---------- Export CSV ---------- */
+function downloadAllRegistrations() {
+  const registrations = loadRegistrations();
+  
+  if (registrations.length === 0) {
+    alert("No registrations to export.");
+    return;
+  }
+
+  let csv = "LRN,Student Name,Gender,Parent 1,Parent 1 Contact,Parent 2,Parent 2 Contact,Guardian,Guardian Contact\n";
+  
+  registrations.forEach(reg => {
+    csv += `${reg.lrn},"${reg.student}",${reg.gender},"${reg.parent1}",${reg.parent1Contact},"${reg.parent2}",${reg.parent2Contact},"${reg.guardian}",${reg.guardianContact}\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const link = document.createElement("a");
+  link.download = `student_registrations_${new Date().toISOString().slice(0,10)}.csv`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+}
+
+/* ---------- Modal Controls ---------- */
+function closeModal() {
+  document.getElementById("qrModal").style.display = "none";
+}
+
+function closeIDModal() {
+  document.getElementById("idModal").style.display = "none";
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+  const qrModal = document.getElementById("qrModal");
+  const idModal = document.getElementById("idModal");
+  if (event.target == qrModal) {
+    qrModal.style.display = "none";
+  }
+  if (event.target == idModal) {
+    idModal.style.display = "none";
+  }
+}
+
+/* ---------- Dashboard Redirect ---------- */
+function goToDashboard() {
+  const teacherId = localStorage.getItem('teacherId') || 'teacher1';
+  window.location.href = `dashboard-system (1).html?teacher=${teacherId}`;
+}
+</script>
+</body>
+</html>

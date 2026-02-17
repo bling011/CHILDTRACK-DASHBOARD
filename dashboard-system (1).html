@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChildTrack Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  background: #f5f5f5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Main Layout */
+.dashboard-wrapper {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+}
+
+/* Left Sidebar */
+.left-sidebar {
+  width: 320px;
+  background: #2d5016;
+  color: #fff;
+  padding: 20px;
+  overflow-y: auto;
+  box-shadow: 3px 0 6px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Logo Section */
+.sidebar-logo {
+  text-align: center;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid rgba(255,255,255,0.2);
+}
+
+.sidebar-logo img {
+  max-height: 60px;
+  margin-bottom: 10px;
+}
+
+.sidebar-logo h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Controls Section */
+.controls-section {
+  margin-bottom: 15px;
+}
+
+.controls-section h6 {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  opacity: 0.9;
+}
+
+/* Mode Toggle */
+.mode-toggle-box {
+  background: rgba(255,255,255,0.15);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.form-check-input {
+  cursor: pointer;
+  width: 3rem;
+  height: 1.5rem;
+}
+
+/* Sidebar Buttons — min 44px tap target */
+.sidebar-btn {
+  width: 100%;
+  padding: 12px 14px;
+  min-height: 44px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-btn:active {
+  opacity: 0.75;
+}
+
+.btn-success { background: #ffffff; color: rgb(0, 0, 0); }
+.btn-danger  { background: #dc3545; color: white; }
+.btn-primary { background: #17a2b8; color: white; }
+.btn-info    { background: #ffffff; color: rgb(0, 0, 0); }
+.btn-warning { background: #ffffff; color: #000000; }
+.btn-light   { background: #f8f9fa; color: #000000; }
+
+/* Right Content Area */
+.right-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #fbe276;
+  overflow: hidden;
+}
+
+/* Top Header */
+.top-header {
+  background: #2d5016;
+  padding: 15px 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-info h1 {
+  font-size: 1.5rem;
+  color: #ffffff;
+  font-weight: 700;
+  margin: 0;
+}
+
+.header-badges {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.badge-custom {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 2px solid #ffffff;
+  background: rgba(45,80,22,0.08);
+  color: #ffffff;
+}
+
+/* Counters */
+.counters-bar {
+  background: white;
+  padding: 16px;
+  margin: 16px 16px 0 16px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.counter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.counter-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 14px 10px;
+  text-align: center;
+  border: 2px solid;
+  position: relative;
+  overflow: hidden;
+}
+
+.counter-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: currentColor;
+}
+
+.counter-card.dropoff { border-color: #28a745; color: #28a745; }
+.counter-card.pickup  { border-color: #17a2b8; color: #17a2b8; }
+.counter-card.late    { border-color: #ffc107; color: #f57c00; }
+.counter-card.absent  { border-color: #dc3545; color: #dc3545; }
+
+.counter-card h6 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  opacity: 0.9;
+}
+
+.counter-card .count {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.counter-card .label {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  font-weight: 600;
+}
+
+/* Table Container */
+.table-container {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  background: #fbe276;
+}
+
+.attendance-table {
+  width: 100%;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.attendance-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.attendance-table thead {
+  background: #2d5016;
+}
+
+.attendance-table th {
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  padding: 12px 10px;
+  text-align: left;
+  border: none;
+}
+
+.attendance-table tbody tr {
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.attendance-table tbody tr:hover {
+  background: #eef6ea;
+}
+
+.attendance-table td {
+  padding: 10px;
+  font-size: 0.88rem;
+  color: #333;
+}
+
+/* Status Badges */
+.status-badge {
+  padding: 5px 12px;
+  border-radius: 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-block;
+  text-transform: uppercase;
+}
+
+.status-dropoff { background: #28a745; color: white; }
+.status-pickup  { background: #17a2b8; color: white; }
+.status-late    { background: #ff9800; color: white; }
+.status-absent  { background: #dc3545; color: white; }
+
+/* Gender Badge */
+.gender-badge {
+  padding: 3px 9px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.gender-male   { background: #4A90E2; color: white; }
+.gender-female { background: #E94B9E; color: white; }
+
+/* Action Buttons — 44px tap target */
+.action-btn {
+  padding: 8px 12px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 0.82rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 3px;
+  transition: opacity 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn:active { opacity: 0.7; }
+
+.action-btn.btn-warning { background: #ffc107; color: #000; }
+.action-btn.btn-danger  { background: #dc3545; color: white; }
+
+/* Row flash animation — single keyframe, short */
+.flash { animation: flashEffect 0.8s ease; }
+
+@keyframes flashEffect {
+  0%   { background-color: #d4edda; }
+  100% { background-color: transparent; }
+}
+
+/* Empty State */
+#emptyState {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+#emptyState .icon {
+  font-size: 3.5rem;
+  margin-bottom: 16px;
+}
+
+/* Scanner Status */
+.scanner-status {
+  background: rgba(40,167,69,0.1);
+  border: 2px solid #28a745;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.82rem;
+  display: none;
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.6; }
+}
+
+/* Alert */
+.alert-custom {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  padding: 14px 20px;
+  border-radius: 8px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+  min-width: 280px;
+  max-width: 380px;
+  font-weight: 600;
+  animation: slideIn 0.25s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(380px); opacity: 0; }
+  to   { transform: translateX(0);      opacity: 1; }
+}
+
+.alert-success { background: #28a745; color: white; border-left: 4px solid #1e7e34; }
+.alert-danger  { background: #dc3545; color: white; border-left: 4px solid #bd2130; }
+.alert-warning { background: #ffc107; color: #000;  border-left: 4px solid #d39e00; }
+.alert-info    { background: #17a2b8; color: white; border-left: 4px solid #117a8b; }
+
+/* Modal Styles */
+.modal-content {
+  border-radius: 10px;
+  border: 2px solid rgba(45,80,22,0.25);
+}
+
+.modal-header {
+  background: #2d5016;
+  color: white;
+  border-radius: 10px 10px 0 0;
+}
+
+/* Hidden Input for Scanner */
+.scanner-input {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+}
+
+/* Sync Status */
+#syncStatus { margin: 10px 0; font-size: 0.82rem; }
+
+/* ============================================
+   PRIVACY NOTICE OVERLAY
+   ============================================ */
+#privacyNoticeOverlay {
+  position: fixed;
+  top: 0; 
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #2d5016;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+.privacy-content {
+  width: 100vw;
+  height: 100vh;
+  max-width: 100vw;
+  max-height: 100vh;
+  background: #fff;
+  border-radius: 0;
+  padding: 2rem 4rem;
+  box-shadow: none;
+  text-align: center;
+  color: #2d5016;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Much smaller fonts */
+.privacy-content > div:first-child {
+  font-size: 3rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.privacy-content h1 {
+  font-size: 1.8rem !important;
+  font-weight: bold;
+  margin-bottom: 1rem !important;
+}
+
+.privacy-content > div:nth-child(3) {
+  text-align: left;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+  font-size: 0.9rem;
+}
+
+.privacy-content .alert {
+  font-size: 0.85rem !important;
+  padding: 0.9rem !important;
+  border-radius: 6px;
+  margin-bottom: 0.6rem;
+}
+
+.privacy-content .alert strong {
+  font-size: 0.95rem !important;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.privacy-content .alert p {
+  margin: 0.25rem 0 0 0 !important;
+  font-size: 0.85rem !important;
+}
+
+.privacy-content > div:nth-child(4) {
+  background: #fff9c4;
+  padding: 0.8rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  border: 2px solid #fbc02d;
+}
+
+.privacy-content > div:nth-child(4) p {
+  margin: 0;
+  color: #f57f17;
+  font-weight: 600;
+  font-size: 0.85rem !important;
+}
+
+#acceptPrivacyBtn {
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: white;
+  border: none;
+  padding: 0.8rem 2rem;
+  font-size: 1.1rem !important;
+  font-weight: bold;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+  transition: all 0.3s ease;
+  margin-top: 1rem;
+}
+
+#acceptPrivacyBtn:hover {
+  transform: scale(1.05);
+}
+
+#acceptPrivacyBtn:active {
+  transform: scale(0.98);
+}
+/* ============================================
+   PHOTO CAPTURE MODAL
+   ============================================ */
+/* Photo Capture Modal - Full screen overlay */
+#photoCaptureModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  background: #2d5016;
+}
+
+#photoCaptureModal .modal-dialog { 
+  max-width: 100vw;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#photoCaptureModal .modal-content {
+  background: #2d5016;
+  color: white;
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#photoCaptureModal .modal-body {
+  padding: 2rem 4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  text-align: center;
+
+  /* 👇 subtle right shift */
+  transform: translateX(60px);
+}
+
+#photoCaptureModal .modal-body > div:first-child {
+  font-size: 3rem !important;
+  margin-bottom: 1rem;
+}
+
+#photoCaptureModal h1 {
+  color: #28a745;
+  font-size: 1.8rem !important;
+  font-weight: bold;
+  margin-bottom: 1rem !important;
+  text-align: center;
+}
+
+#studentNameDisplay {
+  color: #ffc107;
+  font-size: 1.5rem !important;
+  font-weight: bold;
+  margin-bottom: 1rem !important;
+  text-align: center;
+}
+
+#photoCaptureModal .alert {
+  font-size: 1.1rem !important;
+  background: rgba(40, 167, 69, 0.2);
+  border: 3px solid #28a745;
+  color: white;
+  padding: 0.9rem 0.9rem;
+  margin-bottom: 0;
+  border-radius: 6px;
+  text-align: center;
+}
+
+#photoCountdown {
+  font-size: 3rem !important;
+  color: #ffc107;
+  font-weight: bold;
+  margin-top: 1rem;
+  line-height: 1;
+  text-align: center;
+}
+
+/* ============================================
+   GUARDIAN FULL-SCREEN OVERLAY
+   ============================================ */
+#guardianOverlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.6);
+  z-index: 9500;
+  display: none;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0; /* Remove any padding */
+}
+
+#guardianOverlay.active {
+  display: flex;
+  animation: fadeIn 0.2s ease;
+}
+
+#guardianPanel {
+  width: 100%; /* Changed from max-width: 900px */
+  max-width: 100%; /* Full width */
+  height: 100vh;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0; /* Remove any margin */
+}
+
+/* Header bar */
+#guardianPanel .g-header {
+  background: #2d5016;
+  color: white;
+  padding: 20px 32px; /* Increased padding */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 70px; /* Increased height */
+}
+
+#guardianPanel .g-header h5 {
+  margin: 0;
+  font-size: 1.5rem; /* Increased font size */
+  font-weight: 700;
+}
+
+#guardianPanel .g-close-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 2rem; /* Increased size */
+  cursor: pointer;
+  line-height: 1;
+  padding: 8px 12px;
+  min-width: 50px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#guardianPanel .g-close-btn:active { opacity: 0.6; }
+
+/* Scrollable body */
+#guardianPanel .g-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 60px; /* Increased padding for better spacing */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Footer bar */
+#guardianPanel .g-footer {
+  background: #f8f9fa;
+  border-top: 1px solid #dee2e6;
+  padding: 20px 60px; /* Increased padding to match body */
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-shrink: 0;
+  min-height: 80px; /* Increased height */
+  align-items: center;
+}
+
+#guardianPanel .g-footer button {
+  min-height: 50px; /* Larger buttons */
+  min-width: 180px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  padding: 12px 24px;
+}
+
+#guardianPanel .g-footer .btn-cancel {
+  background: #6c757d;
+  color: white;
+}
+
+#guardianPanel .g-footer .btn-save {
+  background: #28a745;
+  color: white;
+}
+
+#guardianPanel .g-footer button:active { opacity: 0.75; }
+
+/* Guardian form labels */
+#guardianPanel .form-label {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  display: block;
+  font-size: 1rem; /* Slightly larger labels */
+}
+
+#guardianPanel .form-control,
+#guardianPanel .form-select {
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 12px 16px; /* Increased padding */
+  min-height: 50px; /* Larger input fields */
+  font-size: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#guardianPanel .form-control:focus,
+#guardianPanel .form-select:focus {
+  border-color: #28a745;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(40,167,69,0.2);
+}
+
+/* Guardian camera area */
+#guardianCamera {
+  max-width: 400px; /* Larger camera preview */
+  height: auto;
+  border: 2px solid #6c757d;
+  border-radius: 8px;
+  background: #000;
+}
+
+#guardianPreview {
+  max-width: 400px; /* Larger preview */
+  border: 2px solid #28a745;
+  border-radius: 8px;
+  display: none;
+}
+
+#guardianPreview.visible { display: block; }
+
+.g-camera-btns button {
+  min-height: 44px;
+  min-width: 140px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  padding: 10px 18px;
+  margin-top: 10px;
+  display: block;
+}
+
+.g-camera-btns .btn-start   { background: #6c757d; color: white; }
+.g-camera-btns .btn-capture { background: #28a745; color: white; }
+.g-camera-btns .btn-retake  { background: #ffc107; color: #000; }
+.g-camera-btns button:active { opacity: 0.7; }
+.g-camera-btns button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1024px) {
+  .left-sidebar { width: 260px; }
+}
+
+@media (max-width: 768px) {
+  .dashboard-wrapper { flex-direction: column; }
+  .left-sidebar { width: 100%; height: auto; max-height: 50vh; }
+  .counter-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .counter-card { padding: 12px 8px; }
+  .counter-card .count { font-size: 1.8rem; }
+  #guardianPanel { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+  <!-- Privacy Notice Overlay -->
+  <div id="privacyNoticeOverlay">
+    <div class="privacy-content">
+      <div style="font-size: 5rem; margin-bottom: 1.5rem;">🔒</div>
+      <h1 style="font-size: 2.5rem; font-weight: bold; margin-bottom: 1.5rem;">Privacy & Camera Access Notice</h1>
+      
+      <div style="text-align: left; margin-bottom: 2rem; line-height: 1.8; font-size: 1.1rem;">
+        <div style="background: #e3f2fd; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem; border-left: 5px solid #2196f3;">
+          <strong style="font-size: 1.2rem; color: #1976d2;">📷 Camera Usage</strong>
+          <p style="margin: 0.5rem 0 0 0; color: #333;">This system uses your device camera to capture photos during attendance scanning for security and verification purposes.</p>
+        </div>
+        
+        <div style="background: #fff3e0; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem; border-left: 5px solid #ff9800;">
+          <strong style="font-size: 1.2rem; color: #f57c00;">💾 Data Storage</strong>
+          <p style="margin: 0.5rem 0 0 0; color: #333;">Photos and attendance records are securely stored and only accessible by authorized school personnel.</p>
+        </div>
+        
+        <div style="background: #e8f5e9; padding: 1.5rem; border-radius: 10px; border-left: 5px solid #4caf50;">
+          <strong style="font-size: 1.2rem; color: #2e7d32;">✅ Your Rights</strong>
+          <p style="margin: 0.5rem 0 0 0; color: #333;">All data is handled in compliance with data privacy regulations. Contact your school administrator for privacy concerns.</p>
+        </div>
+      </div>
+      
+      <div style="background: #fff9c4; padding: 1rem; border-radius: 10px; margin-bottom: 2rem; border: 2px solid #fbc02d;">
+        <p style="margin: 0; color: #f57f17; font-weight: 600;">
+          ⚠️ By continuing, you acknowledge that you have read and understood this privacy notice.
+        </p>
+      </div>
+      
+      <button id="acceptPrivacyBtn" style="
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        color: white;
+        border: none;
+        padding: 1rem 3rem;
+        font-size: 1.3rem;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        transition: all 0.3s ease;
+      " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        ✅ I Understand - Continue to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <!-- Hidden Scanner Input -->
+  <input type="text" id="scannerInput" class="scanner-input" autocomplete="off" />
+  
+  <!-- Alert -->
+  <div id="statusAlert" class="alert-custom d-none">
+    <span id="statusMessage"></span>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div class="dashboard-wrapper">
+    <!-- Left Sidebar -->
+    <div class="left-sidebar">
+      <!-- Logo -->
+      <div class="sidebar-logo">
+        <img src="LOGO-CT-removebg-preview.png" alt="ChildTrack Logo">
+        <h2>ChildTrack</h2>
+        <p style="font-size: 0.8rem; margin: 5px 0 0 0; opacity: 0.9;">Attendance System</p>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="mode-toggle-box">
+        <div class="form-check form-switch d-flex justify-content-center align-items-center">
+          <input class="form-check-input me-2" type="checkbox" id="modeToggle" checked>
+          <label class="form-check-label" for="modeToggle" id="modeToggleLabel" style="font-weight: 600;">Drop-off</label>
+        </div>
+      </div>
+
+      <!-- Scanner Controls -->
+      <div class="controls-section">
+        <h6>📱 Scanner</h6>
+        <button class="sidebar-btn btn-success" id="enableScannerBtn">🔍 Enable Scanner</button>
+        <button class="sidebar-btn btn-danger d-none" id="disableScannerBtn">⏹️ Disable Scanner</button>
+        <div id="scannerStatus" class="scanner-status">
+          📱 Scanner Ready - Focus will auto-switch to scanner input
+        </div>
+      </div>
+
+      <!-- Registration Controls -->
+      <div class="controls-section">
+        <h6>👥 Registration</h6>
+        <a href="registration-system (1).html" class="sidebar-btn btn-info text-decoration-none d-block text-center">👤 Register Student</a>
+        <button class="sidebar-btn btn-warning" id="openGuardianBtn">👥 Register Guardian</button>
+      </div>
+
+      <!-- Settings -->
+      <div class="controls-section">
+        <h6>⚙️ Settings</h6>
+        <button class="sidebar-btn btn-warning" data-bs-toggle="modal" data-bs-target="#classTimeModal">⏰ Set Class Time</button>
+      </div>
+
+      <!-- Sync Status -->
+      <div id="syncStatus" class="d-none">
+        <div class="alert alert-info p-2 text-center" style="font-size:0.8rem;">
+          <strong>⚠️ Offline:</strong> <span id="pendingSyncCount">0</span> records pending
+          <button class="btn btn-sm btn-primary ms-1" id="forceSyncBtn">🔄 Sync</button>
+        </div>
+      </div>
+
+      <!-- Logout -->
+      <div class="controls-section mt-auto">
+        <button class="sidebar-btn btn-danger" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </div>
+
+    <!-- Right Content Area -->
+    <div class="right-content">
+      <!-- Top Header -->
+      <div class="top-header">
+        <div class="header-info">
+          <h1>Today's Attendance</h1>
+        </div>
+        <div class="header-badges">
+          <div class="badge-custom">
+            📅 <span id="currentDate"></span>
+          </div>
+          <div class="badge-custom">
+            ⏰ <span id="classStartTime">7:30 AM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Counters Bar -->
+      <div class="counters-bar">
+        <div class="counter-grid">
+          <div class="counter-card dropoff">
+            <h6>🌅 Drop-off</h6>
+            <div class="count" id="studentsDropOffCount">0</div>
+            <div class="label">present today</div>
+          </div>
+          <div class="counter-card pickup">
+            <h6>🌇 Pick-up</h6>
+            <div class="count" id="studentsPickUpCount">0</div>
+            <div class="label">picked up today</div>
+          </div>
+          <div class="counter-card late">
+            <h6>⏰ Late</h6>
+            <div class="count" id="studentsLateCount">0</div>
+            <div class="label">late students</div>
+          </div>
+          <div class="counter-card absent">
+            <h6>❌ Absent</h6>
+            <div class="count" id="studentsAbsentCount">0</div>
+            <div class="label">absent students</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="table-container">
+        <div class="attendance-table">
+          <table id="attendanceTable">
+            <thead>
+              <tr>
+                <th style="width: 10%;">LRN</th>
+                <th style="width: 20%;">Student Name</th>
+                <th style="width: 10%;">Gender</th>
+                <th style="width: 18%;">Guardian/Parent</th>
+                <th style="width: 12%;">Status</th>
+                <th style="width: 18%;">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Attendance records -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="d-none">
+          <div class="icon">📱</div>
+          <h5>No attendance records for today</h5>
+          <p>Enable scanner and scan QR codes to track student attendance</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODALS ===================== -->
+  
+  <!-- Class Time Modal -->
+  <div class="modal fade" id="classTimeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">⏰ Set Class Start Time</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Set the start time for classes. Students scanned 30+ minutes after this time will be marked as late.</p>
+          <div class="mb-3">
+            <label class="form-label">Class Start Time</label>
+            <input type="time" class="form-control" id="classTimeInput" value="07:30">
+          </div>
+          <div class="alert alert-info">
+            <strong>Note:</strong> Late marking only applies to Drop-off mode. Students arriving 30 minutes or more after the start time will be marked as "Late".
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-success" id="saveClassTimeBtn">💾 Save Time</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload QR Modal -->
+  <div class="modal fade" id="qrUploadModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">📤 Upload QR Code Image</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center">
+          <p class="mb-3">Upload a QR code image for testing purposes</p>
+          <input type="file" id="qrFileInput" accept="image/*" class="form-control mb-3" />
+          <div id="qrPreviewContainer" style="display:none;">
+            <img id="qrPreviewImage" style="max-width: 100%; max-height: 300px; border: 3px solid #28a745; border-radius: 10px;">
+          </div>
+          <canvas id="qrCanvas" style="display:none;"></canvas>
+          <div id="uploadScannerResult" class="mt-3 alert alert-info" style="display:none;">
+            <strong>Scanned:</strong> <span id="uploadScannedData"></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button class="btn btn-success" id="processQrBtn" disabled>🔍 Process QR Code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guardian Full-Screen Overlay -->
+  <div id="guardianOverlay">
+    <div id="guardianPanel">
+      <!-- Header -->
+      <div class="g-header">
+        <h5>👥 Register New Guardian</h5>
+        <button class="g-close-btn" id="guardianCloseBtn">&times;</button>
+      </div>
+      <!-- Scrollable body -->
+      <div class="g-body">
+        <form id="guardianForm">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div>
+              <label class="form-label">Full Name *</label>
+              <input type="text" class="form-control" id="guardianName" required placeholder="Enter full name">
+            </div>
+            <div>
+              <label class="form-label">Age *</label>
+              <input type="number" class="form-control" id="guardianAge" required min="18" max="100" placeholder="Enter age">
+            </div>
+            <div>
+              <label class="form-label">Address</label>
+              <input type="text" class="form-control" id="guardianAddress" placeholder="Enter address (optional)">
+            </div>
+            <div>
+              <label class="form-label">Relationship to Student</label>
+              <select class="form-select" id="guardianRelationship">
+                <option value="">Select relationship (optional)</option>
+                <option value="Parent">Parent</option>
+                <option value="Guardian">Guardian</option>
+                <option value="Grandparent">Grandparent</option>
+                <option value="Sibling">Sibling</option>
+                <option value="Relative">Relative</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Contact Number</label>
+              <input type="tel" class="form-control" id="guardianContact" placeholder="Enter contact number (optional)">
+            </div>
+            <div>
+              <label class="form-label">Student to Fetch/Drop *</label>
+              <input type="text" class="form-control" id="guardianStudent" required placeholder="Enter student's full name">
+            </div>
+          </div>
+
+          <hr style="margin:24px 0; border-color:#dee2e6;">
+
+          <!-- Photo section -->
+          <label class="form-label">Guardian Photo (Optional)</label>
+          <div style="display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap;">
+            <div>
+              <video id="guardianCamera" autoplay></video>
+              <img id="guardianPreview" class="mt-2">
+            </div>
+            <div class="g-camera-btns">
+              <button type="button" class="btn-start" id="startCameraBtn">📷 Start Camera</button>
+              <button type="button" class="btn-capture" id="captureBtn" disabled>📸 Capture Photo</button>
+              <button type="button" class="btn-retake" id="retakeBtn" style="display:none;">🔄 Retake</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <!-- Footer -->
+      <div class="g-footer">
+        <button class="btn-cancel" id="guardianCancelBtn">❌ Cancel</button>
+        <button class="btn-save" id="saveGuardianBtn">✅ Save Guardian</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Status Modal -->
+  <div class="modal fade" id="editStatusModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">✏️ Edit Student Status</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Student: <strong id="editStudentName"></strong></p>
+          <p>LRN: <strong id="editStudentLrn"></strong></p>
+          <div class="mb-3">
+            <label class="form-label">Change Status To:</label>
+            <select class="form-control" id="editStatus">
+              <option value="Drop-off">Drop-off</option>
+              <option value="Pick-up">Pick-up</option>
+              <option value="Late">Late</option>
+              <option value="Absent">Absent</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Session:</label>
+            <select class="form-control" id="editSession">
+              <option value="AM">Morning (AM)</option>
+              <option value="PM">Afternoon (PM)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" id="saveEditBtn">💾 Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Capture Notification Modal -->
+  <div class="modal fade" id="photoCaptureModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-xl" style="max-width: 90vw;">
+      <div class="modal-content">
+        <div class="modal-body py-5 px-5 text-center" style="min-height: 80vh; display: flex; flex-direction: column; justify-content: center; background:#2d5016; color:white; border-radius:12px;">
+          <div style="font-size: 12rem; margin-bottom: 3rem;">📸</div>
+          <h1 class="mb-5" style="color: #28a745; font-size: 4.5rem; font-weight: bold;">Student Attendance Recorded!</h1>
+          <h2 class="mb-5" id="studentNameDisplay" style="color: #ffc107; font-size: 3.5rem; font-weight: bold;"></h2>
+          <div class="alert alert-info mb-0 py-5 px-5" style="font-size: 3rem; background: rgba(40, 167, 69, 0.2); border: 4px solid #28a745; color:white;">
+            <strong>📷 Please smile for the photo! 😊</strong>
+          </div>
+          <div id="photoCountdown" class="mt-5">7</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- QR Scanner Library -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script>
+// ============================================
+// CHILDTRACK ATTENDANCE SYSTEM - COMPLETE FIXED SCRIPT
+// ============================================
+
+// ============================================
+// CONFIGURATION & CONSTANTS
+// ============================================
+const CONFIG = {
+  API_URL: "https://childtrack-backend.onrender.com/api/attendance/",
+  PUBLIC_API_URL: "https://childtrack-backend.onrender.com/api/public/attendance/",
+  GUARDIAN_API_URL: "https://childtrack-backend.onrender.com/api/guardian/",
+  SCAN_PHOTO_API_URL: "https://childtrack-backend.onrender.com/api/scan-photos/",
+  ESP32_IP: localStorage.getItem("esp32_ip") || "http://172.20.10.2",
+  PHOTO_COOLDOWN: 10000,
+  SMS_TIMEOUT: 15000,
+  SCAN_BUFFER_TIMEOUT: 150,
+  ANIMATION_DURATION: 400,
+  INACTIVITY_TIMEOUT: 1 * 60 * 1000
+};
+
+// ============================================
+// GLOBAL STATE MANAGEMENT
+// ============================================
+const AppState = {
+  token: localStorage.getItem("authToken"),
+  teacherId: localStorage.getItem("teacherId") ? parseInt(localStorage.getItem("teacherId")) : null,
+  scannerEnabled: false,
+  scanBuffer: '',
+  scanTimeout: null,
+  cameraStreams: { guardian: null, scan: null },
+  scanVideoElement: null,
+  scanCanvas: null,
+  cameraReady: false,
+  guardianCapturedPhoto: null,
+  counters: { dropOff: 0, pickUp: 0, late: 0, absent: 0 },
+  attendanceData: [],
+  offlineQueue: JSON.parse(localStorage.getItem('offlineAttendanceQueue')) || [],
+  lastPhotoTimes: {},
+  isOnline: navigator.onLine,
+  classStartTime: localStorage.getItem("classStartTime") || "07:30",
+  currentEditRow: null
+};
+
+
+// ============================================
+// FETCH TEACHER IDENTITY ON STARTUP - FIXED
+// ============================================
+async function fetchTeacherInfo() {
+  if (!AppState.token) {
+    console.warn('⚠️ No auth token found');
+    return;
+  }
+  
+  // Already cached — verify it's valid
+  if (AppState.teacherId) {
+    console.log('👨‍🏫 Teacher ID loaded from cache:', AppState.teacherId);
+    return;
+  }
+  
+  // ✅ PRIMARY METHOD: Extract teacher ID from YOUR existing attendance records
+  // This is the MOST RELIABLE method since you created these records
+  try {
+    console.log('🔍 Fetching your attendance records to extract teacher ID...');
+    const response = await fetch(`${CONFIG.API_URL}?limit=1`, {
+      method: "GET",
+      headers: { 
+        'Authorization': `Token ${AppState.token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      console.log('📥 Attendance data received:', data);
+      
+      // Handle both array format and DRF paginated format
+      const records = Array.isArray(data) ? data : (data.results || []);
+      
+      if (records.length > 0) {
+        const firstRecord = records[0];
+        // Try multiple possible field names
+        const teacherId = firstRecord.teacher || firstRecord.teacher_id || firstRecord.user;
+        
+        if (teacherId) {
+          AppState.teacherId = parseInt(teacherId);
+          localStorage.setItem('teacherId', String(AppState.teacherId));
+          console.log('✅ Teacher ID extracted from YOUR attendance records:', AppState.teacherId);
+          return;
+        } else {
+          console.warn('⚠️ Attendance record found but no teacher field. Record:', firstRecord);
+        }
+      } else {
+        console.log('ℹ️ No attendance records found - you may be a new teacher');
+      }
+    } else {
+      console.warn(`⚠️ Failed to fetch attendance: ${response.status}`);
+    }
+  } catch (error) {
+    console.warn('⚠️ Error fetching attendance records:', error.message);
+  }
+  
+  // FALLBACK: Try common user endpoints (less reliable)
+  const endpoints = [
+    'https://childtrack-backend.onrender.com/api/teachers/current/',
+    'https://childtrack-backend.onrender.com/api/teachers/me/',
+    'https://childtrack-backend.onrender.com/api/auth/user/',
+    'https://childtrack-backend.onrender.com/api/user/me/',
+    'https://childtrack-backend.onrender.com/api/me/',
+  ];
+  
+  for (const url of endpoints) {
+    try {
+      console.log(`🔍 Trying endpoint: ${url}`);
+      const res = await fetch(url, {
+        headers: { 
+          'Authorization': `Token ${AppState.token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (res.ok) {
+        const data = await res.json();
+        console.log('📥 User data from', url, ':', data);
+        
+        const id = data.teacher_id ?? data.id ?? data.user_id ?? data.pk ?? 
+                   data.teacher ?? data.user?.id ?? null;
+        
+        if (id !== null) {
+          AppState.teacherId = parseInt(id);
+          localStorage.setItem('teacherId', String(AppState.teacherId));
+          console.log('✅ Teacher ID from endpoint:', AppState.teacherId);
+          return;
+        }
+      } else {
+        console.warn(`⚠️ ${url} returned ${res.status}`);
+      }
+    } catch (error) {
+      console.warn(`⚠️ Error with ${url}:`, error.message);
+    }
+  }
+  
+  // LAST RESORT: Manual entry with helpful message
+  console.error('❌ Could not auto-detect teacher ID');
+  showAlert('⚠️ Could not detect teacher ID automatically', 'warning');
+  
+  const manualId = prompt(
+    '⚠️ Teacher ID Required\n\n' +
+    'Could not automatically detect your Teacher ID.\n' +
+    'This happens when:\n' +
+    '• You haven\'t created attendance records yet\n' +
+    '• This is your first time logging in\n\n' +
+    'Please enter your Teacher ID manually:\n' +
+    '(Ask your administrator if you don\'t know it)'
+  );
+  
+  if (manualId && !isNaN(parseInt(manualId))) {
+    AppState.teacherId = parseInt(manualId);
+    localStorage.setItem('teacherId', String(AppState.teacherId));
+    console.log('✅ Teacher ID set manually:', AppState.teacherId);
+    showAlert('✅ Teacher ID configured', 'success');
+    return;
+  }
+  
+  // Failed completely - redirect to login
+  console.error('❌ No teacher ID available - redirecting to login');
+  showAlert('❌ Failed to get teacher ID. Please log in again.', 'danger');
+  
+  setTimeout(() => {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('teacherId');
+    window.location.href = 'login_dashboard.html';
+  }, 3000);
+}
+
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
+
+function getTodayDate() {
+  const now = new Date();
+  const phTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }));
+  const year = phTime.getFullYear();
+  const month = String(phTime.getMonth() + 1).padStart(2, '0');
+  const day = String(phTime.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function nowTimestamp() {
+  const now = new Date();
+  const date = now.toISOString().split("T")[0];
+  let hours = now.getHours();
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  const seconds = String(now.getSeconds()).padStart(2, "0");
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+  return `${date} ${String(hours).padStart(2, "0")}:${minutes}:${seconds} ${ampm}`;
+}
+
+function formatDateTime(dateStr) {
+  const date = new Date(dateStr);
+  return date.toLocaleString("en-PH", { timeZone: "Asia/Manila" });
+}
+
+function isLateArrival() {
+  const now = new Date();
+  const phTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }));
+  const currentMinutes = phTime.getHours() * 60 + phTime.getMinutes();
+  const [startHours, startMinutes] = AppState.classStartTime.split(':').map(Number);
+  const classStartMinutes = startHours * 60 + startMinutes;
+  const diffMinutes = currentMinutes - classStartMinutes;
+  return diffMinutes >= 30;
+}
+
+function showAlert(message, type = 'info') {
+  const alertEl = document.getElementById('statusAlert');
+  const messageEl = document.getElementById('statusMessage');
+  if (messageEl) messageEl.textContent = message;
+  if (alertEl) {
+    alertEl.className = `alert-custom alert-${type}`;
+    alertEl.classList.remove('d-none');
+    setTimeout(() => alertEl.classList.add('d-none'), 3000);
+  }
+  console.log(`[${type.toUpperCase()}] ${message}`);
+}
+
+function getStatusBadge(status) {
+  const statusLower = status.toLowerCase();
+  let badgeClass = 'status-badge ';
+  switch(statusLower) {
+    case 'drop-off': badgeClass += 'status-dropoff'; break;
+    case 'pick-up': badgeClass += 'status-pickup'; break;
+    case 'late': badgeClass += 'status-late'; break;
+    case 'absent': badgeClass += 'status-absent'; break;
+    default: badgeClass += 'status-dropoff';
+  }
+  return `<span class="${badgeClass}">${status}</span>`;
+}
+
+function getGenderBadge(gender) {
+  if (!gender) return '—';
+  const genderUpper = String(gender).toUpperCase();
+  if (genderUpper === 'M' || genderUpper === 'MALE') {
+    return '<span class="gender-badge gender-male">♂ Male</span>';
+  } else if (genderUpper === 'F' || genderUpper === 'FEMALE') {
+    return '<span class="gender-badge gender-female">♀ Female</span>';
+  }
+  return '—';
+}
+
+// ============================================
+// UI UPDATE FUNCTIONS
+// ============================================
+
+function displayCurrentDate() {
+  const dateElement = document.getElementById('currentDate');
+  if (dateElement) {
+    const today = new Date();
+    const options = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Manila' };
+    dateElement.textContent = today.toLocaleDateString('en-US', options);
+  }
+}
+
+function displayClassStartTime() {
+  const timeElement = document.getElementById('classStartTime');
+  if (timeElement) {
+    const [hours, minutes] = AppState.classStartTime.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    timeElement.textContent = `${displayHour}:${minutes} ${ampm}`;
+  }
+}
+
+function updatePresentCounters() {
+  const elements = {
+    dropOff: document.getElementById("studentsDropOffCount"),
+    pickUp: document.getElementById("studentsPickUpCount"),
+    late: document.getElementById("studentsLateCount"),
+    absent: document.getElementById("studentsAbsentCount")
+  };
+  if (elements.dropOff) elements.dropOff.textContent = AppState.counters.dropOff;
+  if (elements.pickUp) elements.pickUp.textContent = AppState.counters.pickUp;
+  if (elements.late) elements.late.textContent = AppState.counters.late;
+  if (elements.absent) elements.absent.textContent = AppState.counters.absent;
+  Object.values(elements).forEach(el => {
+    if (el) {
+      el.style.transform = "scale(1.3)";
+      el.style.transition = "transform 0.3s ease";
+      setTimeout(() => (el.style.transform = "scale(1)"), 300);
+    }
+  });
+}
+
+function incrementCounter(status) {
+  const statusLower = status.toLowerCase();
+  if (statusLower === 'drop-off') AppState.counters.dropOff++;
+  else if (statusLower === 'pick-up') AppState.counters.pickUp++;
+  else if (statusLower === 'late') AppState.counters.late++;
+  else if (statusLower === 'absent') AppState.counters.absent++;
+}
+
+function decrementCounter(status) {
+  const statusLower = status.toLowerCase();
+  if (statusLower.includes('drop-off') && AppState.counters.dropOff > 0) AppState.counters.dropOff--;
+  else if (statusLower.includes('pick-up') && AppState.counters.pickUp > 0) AppState.counters.pickUp--;
+  else if (statusLower.includes('late') && AppState.counters.late > 0) AppState.counters.late--;
+  else if (statusLower.includes('absent') && AppState.counters.absent > 0) AppState.counters.absent--;
+}
+
+function updateEmptyState() {
+  const tbody = document.querySelector("#attendanceTable tbody");
+  const emptyState = document.getElementById('emptyState');
+  if (tbody && emptyState) {
+    if (tbody.children.length === 0) {
+      emptyState.classList.remove('d-none');
+    } else {
+      emptyState.classList.add('d-none');
+    }
+  }
+}
+
+function sortTableAlphabetically() {
+  const tbody = document.querySelector("#attendanceTable tbody");
+  if (!tbody) return;
+  const rows = Array.from(tbody.rows);
+  rows.sort((a, b) => {
+    const nameA = a.cells[1].textContent.trim().toLowerCase();
+    const nameB = b.cells[1].textContent.trim().toLowerCase();
+    return nameA.localeCompare(nameB);
+  });
+  tbody.innerHTML = '';
+  rows.forEach(row => tbody.appendChild(row));
+}
+
+// ============================================
+// INDEXEDDB FOR OFFLINE PHOTO STORAGE
+// ============================================
+
+async function openIndexedDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('ChildTrackDB', 1);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains('photos')) {
+        const objectStore = db.createObjectStore('photos', { 
+          keyPath: 'id', 
+          autoIncrement: true 
+        });
+        objectStore.createIndex('synced', 'synced', { unique: false });
+        objectStore.createIndex('studentName', 'studentName', { unique: false });
+      }
+    };
+  });
+}
+
+async function savePhotoOffline(studentName, photoBase64, status) {
+  try {
+    const db = await openIndexedDB();
+    const transaction = db.transaction(['photos'], 'readwrite');
+    const store = transaction.objectStore('photos');
+    await store.add({
+      studentName,
+      photoBase64,
+      status,
+      timestamp: new Date().toISOString(),
+      synced: false
+    });
+    console.log('📦 Photo saved offline for', studentName);
+    showAlert('📦 Photo saved offline - will sync when online', 'info');
+  } catch (error) {
+    console.error('❌ Error saving photo offline:', error);
+  }
+}
+
+async function syncOfflinePhotos() {
+  try {
+    const db = await openIndexedDB();
+    const transaction = db.transaction(['photos'], 'readwrite');
+    const store = transaction.objectStore('photos');
+    
+    // Get all records and filter unsynced ones manually
+    const getAllRequest = store.getAll();
+    
+    getAllRequest.onsuccess = async () => {
+      const allPhotos = getAllRequest.result;
+      const unsyncedPhotos = allPhotos.filter(photo => photo.synced === false);
+      
+      if (unsyncedPhotos.length === 0) {
+        console.log('✅ No offline photos to sync');
+        return;
+      }
+      
+      console.log(`📤 Syncing ${unsyncedPhotos.length} offline photo(s)...`);
+      let syncedCount = 0;
+      
+      for (const photo of unsyncedPhotos) {
+        const uploadSuccess = await uploadScanPhoto(
+          photo.photoBase64, 
+          photo.studentName, 
+          photo.status
+        );
+        
+        if (uploadSuccess) {
+          // Update the photo record to mark as synced
+          const updateTransaction = db.transaction(['photos'], 'readwrite');
+          const updateStore = updateTransaction.objectStore('photos');
+          photo.synced = true;
+          await updateStore.put(photo);
+          syncedCount++;
+          console.log(`✅ Synced photo for ${photo.studentName}`);
+        }
+      }
+      
+      if (syncedCount > 0) {
+        showAlert(`✅ Synced ${syncedCount} offline photo(s)`, 'success');
+      }
+    };
+    
+    getAllRequest.onerror = () => {
+      console.error('❌ Error fetching photos:', getAllRequest.error);
+    };
+  } catch (error) {
+    console.error('❌ Error syncing offline photos:', error);
+  }
+}
+
+async function showPhotoCaptureNotification(studentName) {
+  return new Promise((resolve) => {
+    const modal = new bootstrap.Modal(document.getElementById('photoCaptureModal'));
+    const studentNameDisplay = document.getElementById('studentNameDisplay');
+    const countdownDisplay = document.getElementById('photoCountdown');
+    
+    if (studentNameDisplay) {
+      studentNameDisplay.textContent = studentName;
+    }
+    modal.show();
+    
+    let countdown = 7;
+    if (countdownDisplay) {
+      countdownDisplay.textContent = countdown;
+    }
+    
+    const countdownInterval = setInterval(() => {
+      countdown--;
+      if (countdown > 0) {
+        if (countdownDisplay) {
+          countdownDisplay.textContent = countdown;
+        }
+      } else {
+        clearInterval(countdownInterval);
+        if (countdownDisplay) {
+          countdownDisplay.innerHTML = '<span style="color: #28a745;">📸 Smile!</span>';
+        }
+        setTimeout(() => {
+          modal.hide();
+          resolve();
+        }, 800);
+      }
+    }, 1000);
+  });
+}
+
+// ============================================
+// ATTENDANCE TABLE MANAGEMENT
+// ============================================
+
+function addOrUpdateRowFromBackend(lrn, student, gender, byWhom, status, timestamp) {
+  const tbody = document.querySelector("#attendanceTable tbody");
+  if (!tbody) return;
+  const existingRow = Array.from(tbody.rows).find(r => 
+    r.dataset.lrn === String(lrn) && r.dataset.student === student
+  );
+  const isNewRow = !existingRow;
+  let row = existingRow;
+  if (!row) {
+    row = tbody.insertRow(0);
+    row.dataset.lrn = String(lrn);
+    row.dataset.student = student;
+    row.dataset.gender = gender || "";
+  }
+  while (row.cells.length) {
+    row.deleteCell(0);
+  }
+  row.insertCell(0).textContent = lrn || "—";
+  row.insertCell(1).textContent = student || "Unknown Student";
+  row.insertCell(2).innerHTML = getGenderBadge(gender);
+  row.insertCell(3).textContent = byWhom || "—";
+  row.insertCell(4).innerHTML = getStatusBadge(status);
+  row.insertCell(5).textContent = timestamp || nowTimestamp();
+
+  const recordData = {
+    lrn: lrn || "—",
+    student: student || "Unknown Student",
+    gender: gender || "",
+    guardian: byWhom || "—",
+    status: status,
+    timestamp: timestamp || nowTimestamp()
+  };
+  if (isNewRow) {
+    incrementCounter(status);
+    AppState.attendanceData.push(recordData);
+  }
+}
+
+function addOrUpdateRow(lrn, student, gender, byWhom, status, timestamp) {
+  const tbody = document.querySelector("#attendanceTable tbody");
+  if (!tbody) return;
+  const existingRow = Array.from(tbody.rows).find(r => 
+    r.dataset.lrn === String(lrn) && r.dataset.student === student
+  );
+  const isNew = !existingRow;
+  let row = existingRow;
+  if (!row) {
+    row = tbody.insertRow(0);
+    row.dataset.lrn = String(lrn);
+    row.dataset.student = student;
+    row.dataset.gender = gender || "";
+  } else {
+    const oldStatus = row.cells[4].textContent.toLowerCase();
+    decrementCounter(oldStatus);
+  }
+  while (row.cells.length) {
+    row.deleteCell(0);
+  }
+  row.insertCell(0).textContent = lrn || "—";
+  row.insertCell(1).textContent = student || "Unknown Student";
+  row.insertCell(2).innerHTML = getGenderBadge(gender);
+  row.insertCell(3).textContent = byWhom || "—";
+  row.insertCell(4).innerHTML = getStatusBadge(status);
+  row.insertCell(5).textContent = timestamp || nowTimestamp();
+ 
+  const recordData = {
+    lrn: lrn || "—",
+    student: student || "Unknown Student",
+    gender: gender || "",
+    guardian: byWhom || "—",
+    status: status,
+    timestamp: timestamp || nowTimestamp()
+  };
+  const dataIndex = AppState.attendanceData.findIndex(r => 
+    r.lrn === lrn && r.student === student
+  );
+  if (dataIndex !== -1) {
+    AppState.attendanceData[dataIndex] = recordData;
+  } else {
+    AppState.attendanceData.push(recordData);
+  }
+  incrementCounter(status);
+  updatePresentCounters();
+  if (isNew) {
+    row.style.opacity = "0";
+    row.style.transform = "translateY(12px)";
+    requestAnimationFrame(() => {
+      row.style.transition = `all ${CONFIG.ANIMATION_DURATION}ms ease`;
+      row.style.opacity = "1";
+      row.style.transform = "translateY(0)";
+    });
+    row.classList.add("flash");
+    setTimeout(() => row.classList.remove("flash"), 1500);
+    showAlert(`✅ ${status} recorded for ${student}`, 'success');
+  } else {
+    showAlert(`🔄 ${status} updated for ${student}`, 'info');
+  }
+  sortTableAlphabetically();
+  updateEmptyState();
+}
+
+function editRow(button) {
+  const row = button.closest('tr');
+  AppState.currentEditRow = row;
+  const lrn = row.cells[0].textContent;
+  const student = row.cells[1].textContent;
+  const currentStatus = row.cells[4].textContent.toLowerCase();
+  document.getElementById('editStudentName').textContent = student;
+  document.getElementById('editStudentLrn').textContent = lrn;
+  const editStatus = document.getElementById('editStatus');
+  if (currentStatus.includes('drop-off')) {
+    editStatus.value = 'Drop-off';
+  } else if (currentStatus.includes('pick-up')) {
+    editStatus.value = 'Pick-up';
+  } else if (currentStatus.includes('late')) {
+    editStatus.value = 'Late';
+  } else if (currentStatus.includes('absent')) {
+    editStatus.value = 'Absent';
+  }
+  const modal = new bootstrap.Modal(document.getElementById('editStatusModal'));
+  modal.show();
+}
+
+function removeRow(button) {
+  const row = button.closest('tr');
+  const lrn = row.dataset.lrn;
+  const student = row.cells[1].textContent;
+  const status = row.cells[4].textContent.toLowerCase();
+  if (confirm(`Remove attendance record for ${student}?`)) {
+    decrementCounter(status);
+    updatePresentCounters();
+    AppState.attendanceData = AppState.attendanceData.filter(record => 
+      !(record.lrn === lrn && record.student === student)
+    );
+    row.style.transition = "all 0.3s ease";
+    row.style.opacity = "0";
+    row.style.transform = "translateX(-100%)";
+    setTimeout(() => {
+      row.remove();
+      updateEmptyState();
+    }, 300);
+    showAlert(`🗑️ Record removed for ${student}`, 'warning');
+  }
+}
+
+function updateAttendanceTable(data) {
+  if (!Array.isArray(data)) return;
+  const todayDate = getTodayDate();
+  AppState.counters = { dropOff: 0, pickUp: 0, late: 0, absent: 0 };
+  AppState.attendanceData = [];
+  const tbody = document.querySelector("#attendanceTable tbody");
+  if (tbody) tbody.innerHTML = "";
+  const todayRecords = data.filter(record => {
+    const recordDate = record.date || (record.timestamp ? record.timestamp.split('T')[0] : null);
+    return recordDate === todayDate;
+  });
+  todayRecords.forEach(record => {
+    const lrn = record.lrn || record.student_lrn || "—";
+    const student = record.student_name || record.student || "Unknown Student";
+    const gender = record.gender || record.student_gender || "";
+    const guardian = record.guardian_name || record.by_whom || "—";
+    const status = record.status || "Drop-off";
+    const timestamp = record.timestamp ? formatDateTime(record.timestamp) : nowTimestamp();
+    addOrUpdateRowFromBackend(lrn, student, gender, guardian, status, timestamp);
+  });
+  sortTableAlphabetically();
+  updatePresentCounters();
+  updateEmptyState();
+}
+
+// ============================================
+// API FUNCTIONS
+// ============================================
+
+async function fetchAttendance() {
+  try {
+    const todayDate = getTodayDate();
+    console.log("Fetching attendance for date:", todayDate);
+    const response = await fetch(`${CONFIG.API_URL}?date=${todayDate}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": AppState.token ? `Token ${AppState.token}` : "",
+      },
+    });
+    if (response.status === 401) {
+      console.error("❌ Unauthorized. Please log in again.");
+      alert("Session expired. Please log in again.");
+      localStorage.removeItem("authToken");
+      window.location.href = "teacher-login.html";
+      return;
+    }
+    if (!response.ok) {
+      console.error("❌ Server error:", response.status);
+      return;
+    }
+    const data = await response.json();
+    console.log("✅ Attendance fetched for today:", data);
+    updateAttendanceTable(data);
+  } catch (error) {
+    console.error("⚠️ Error fetching attendance:", error);
+  }
+}
+
+async function submitAttendance(studentName, qrData, status) {
+  try {
+    // Ensure we have a valid teacher ID
+    if (!AppState.teacherId || isNaN(AppState.teacherId)) {
+      console.error("❌ Invalid teacher ID:", AppState.teacherId);
+      showAlert("❌ Invalid teacher ID. Please log in again.", "danger");
+      setTimeout(() => {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('teacherId');
+        window.location.href = 'teacher-login.html';
+      }, 2000);
+      return null;
+    }
+    
+    const todayDate = getTodayDate();
+    const now = new Date();
+    const phTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }));
+    const currentHour = phTime.getHours();
+    const session = currentHour < 12 ? 'AM' : 'PM';
+    let guardianName = "";
+    let guardianRole = "";
+    try {
+      const qrPayload = JSON.parse(qrData);
+      guardianName = qrPayload.name?.trim() || "";
+      guardianRole = qrPayload.role?.trim() || "";
+    } catch (e) {
+      console.warn("Could not parse QR data for guardian info:", e);
+    }
+    
+    const payload = {
+      teacher: AppState.teacherId,
+      student_name: studentName,
+      qr_data: qrData,
+      status: status,
+      session: session,
+      date: todayDate,
+      timestamp: new Date().toISOString(),
+      guardian_name: guardianName,
+      by_whom: guardianName ? `${guardianRole}: ${guardianName}` : ""
+    };
+    
+    console.log('📤 Submitting attendance:', payload);
+    
+    const response = await fetch(CONFIG.API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": AppState.token ? `Token ${AppState.token}` : "",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (response.status === 401) {
+      console.error("❌ Unauthorized. Please log in again.");
+      alert("Session expired. Please log in again.");
+      localStorage.removeItem("authToken");
+      window.location.href = "teacher-login.html";
+      return null;
+    }
+    
+    if (!response.ok) {
+      const text = await response.text();
+      console.error("❌ Error response:", text);
+      if (response.status === 500 && text.includes('duplicate key value')) {
+        showAlert(`⚠️ ${status} already recorded for ${studentName} today`, 'warning');
+        return { already_exists: true };
+      }
+      showAlert(`❌ Failed to save attendance: ${text.substring(0, 100)}`, 'danger');
+      return null;
+    }
+    const newAttendance = await response.json();
+    console.log("✅ Attendance submitted:", newAttendance);
+    return newAttendance;
+  } catch (error) {
+    console.error("⚠️ Error submitting attendance:", error);
+    showAlert(`⚠️ Network error: ${error.message}`, 'danger');
+    return null;
+  }
+}
+
+async function autoRegisterGuardian(guardianName, guardianRole, studentName) {
+  try {
+    console.log(`🔍 Auto-registering guardian: ${guardianName} (${guardianRole}) for ${studentName}`);
+    const payload = {
+      name: guardianName,
+      relationship: guardianRole || "Guardian",
+      student_name: studentName,
+      age: 0,
+      address: "",
+      contact: ""
+    };
+    const response = await fetch(CONFIG.GUARDIAN_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": AppState.token ? `Token ${AppState.token}` : "",
+      },
+      body: JSON.stringify(payload),
+    });
+    if (response.ok) {
+      const result = await response.json();
+      console.log("✅ Guardian auto-registered:", result);
+      showAlert(`✅ Guardian ${guardianName} registered for ${studentName}`, "success");
+    } else if (response.status === 400) {
+      console.log(`ℹ️ Guardian ${guardianName} already exists for ${studentName}`);
+    } else {
+      const errorText = await response.text();
+      console.warn(`⚠️ Guardian registration error: ${errorText}`);
+    }
+  } catch (error) {
+    console.warn("⚠️ Error auto-registering guardian:", error);
+  }
+}
+
+// ============================================
+// OFFLINE STORAGE & SYNC
+// ============================================
+
+function updateSyncStatus() {
+  const syncStatus = document.getElementById('syncStatus');
+  const pendingCount = document.getElementById('pendingSyncCount');
+  if (!AppState.isOnline && AppState.offlineQueue.length > 0) {
+    if (syncStatus) syncStatus.style.display = 'block';
+    if (pendingCount) pendingCount.textContent = AppState.offlineQueue.length;
+  } else {
+    if (syncStatus) syncStatus.style.display = 'none';
+  }
+}
+
+function saveToOfflineQueue(attendanceData) {
+  // Ensure teacher ID is included
+  const recordWithTeacher = {
+    ...attendanceData,
+    teacher: parseInt(AppState.teacherId),
+    offlineTimestamp: new Date().toISOString(),
+    synced: false
+  };
+  
+  AppState.offlineQueue.push(recordWithTeacher);
+  localStorage.setItem('offlineAttendanceQueue', JSON.stringify(AppState.offlineQueue));
+  updateSyncStatus();
+  console.log('📦 Saved to offline queue:', recordWithTeacher);
+}
+
+async function syncOfflineData() {
+  if (!AppState.isOnline || AppState.offlineQueue.length === 0) return;
+  console.log(`🔄 Syncing ${AppState.offlineQueue.length} offline records...`);
+  const recordsToSync = [...AppState.offlineQueue];
+  const syncResults = [];
+  for (let i = 0; i < recordsToSync.length; i++) {
+    const record = recordsToSync[i];
+    try {
+      const response = await fetch(CONFIG.API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": AppState.token ? `Token ${AppState.token}` : "",
+        },
+        body: JSON.stringify({ ...record, teacher: AppState.teacherId }),
+      });
+      if (response.ok) {
+        console.log(`✅ Synced record ${i + 1}:`, record.student_name);
+        syncResults.push({ index: i, success: true });
+      } else {
+        console.warn(`⚠️ Failed to sync record ${i + 1}`);
+        syncResults.push({ index: i, success: false });
+      }
+    } catch (error) {
+      console.error(`❌ Error syncing record ${i + 1}:`, error);
+      syncResults.push({ index: i, success: false });
+    }
+  }
+  const successfulIndices = syncResults.filter(r => r.success).map(r => r.index);
+  AppState.offlineQueue = AppState.offlineQueue.filter((_, index) => 
+    !successfulIndices.includes(index)
+  );
+  localStorage.setItem('offlineAttendanceQueue', JSON.stringify(AppState.offlineQueue));
+  if (successfulIndices.length > 0) {
+    showAlert(`✅ Synced ${successfulIndices.length} offline record(s)`, 'success');
+    updateSyncStatus();
+    fetchAttendance();
+  }
+  await syncOfflinePhotos();
+}
+
+// ============================================
+// CAMERA MANAGEMENT
+// ============================================
+
+async function initScanCamera() {
+  try {
+    console.log('📷 Initializing scan camera...');
+    AppState.scanCanvas = document.createElement('canvas');
+    AppState.scanCanvas.width = 640;
+    AppState.scanCanvas.height = 480;
+    AppState.cameraStreams.scan = await navigator.mediaDevices.getUserMedia({
+      video: {
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        facingMode: 'user'
+      }
+    });
+    AppState.scanVideoElement = document.createElement('video');
+    AppState.scanVideoElement.srcObject = AppState.cameraStreams.scan;
+    AppState.scanVideoElement.style.display = 'none';
+    AppState.scanVideoElement.style.position = 'absolute';
+    AppState.scanVideoElement.style.left = '-9999px';
+    AppState.scanVideoElement.autoplay = true;
+    AppState.scanVideoElement.playsInline = true;
+    AppState.scanVideoElement.muted = true;
+    document.body.appendChild(AppState.scanVideoElement);
+    await new Promise((resolve) => {
+      AppState.scanVideoElement.onloadedmetadata = () => {
+        AppState.scanVideoElement.play().then(() => {
+          AppState.cameraReady = true;
+          console.log('✅ Scan camera ready');
+          resolve();
+        });
+      };
+    });
+  } catch (error) {
+    console.warn('⚠️ Could not initialize scan camera:', error);
+    AppState.cameraReady = false;
+  }
+}
+
+function stopScanCamera() {
+  if (AppState.cameraStreams.scan) {
+    AppState.cameraStreams.scan.getTracks().forEach(track => track.stop());
+    AppState.cameraStreams.scan = null;
+  }
+  if (AppState.scanVideoElement) {
+    AppState.scanVideoElement.remove();
+    AppState.scanVideoElement = null;
+  }
+  AppState.cameraReady = false;
+  console.log('📷 Scan camera stopped');
+}
+
+// ============================================
+// PHOTO CAPTURE & UPLOAD
+// ============================================
+
+async function captureScanPhoto(studentName) {
+  const now = Date.now();
+  const lastPhotoTime = AppState.lastPhotoTimes[studentName] || 0;
+  if (now - lastPhotoTime < CONFIG.PHOTO_COOLDOWN) {
+    console.log(`⏱️ Photo cooldown active for ${studentName}, skipping capture`);
+    return null;
+  }
+  if (!AppState.cameraReady || !AppState.scanVideoElement || !AppState.scanCanvas) {
+    console.warn('⚠️ Scan camera not ready');
+    return null;
+  }
+  if (AppState.scanVideoElement.readyState < 2) {
+    console.warn('⚠️ Video not ready (readyState:', AppState.scanVideoElement.readyState, ')');
+    return null;
+  }
+  try {
+    const ctx = AppState.scanCanvas.getContext('2d');
+    ctx.drawImage(AppState.scanVideoElement, 0, 0, AppState.scanCanvas.width, AppState.scanCanvas.height);
+    const photoBase64 = AppState.scanCanvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+    AppState.lastPhotoTimes[studentName] = now;
+    console.log(`📸 Photo captured for ${studentName}`);
+    showAlert('📸 Photo captured!', 'success');
+    return photoBase64;
+  } catch (error) {
+    console.error('❌ Error capturing scan photo:', error);
+    return null;
+  }
+}
+
+async function uploadScanPhoto(photoBase64, studentName, status) {
+  if (!photoBase64) {
+    console.log('⚠️ No photo to upload');
+    return false;
+  }
+  try {
+    let base64Data = photoBase64;
+    if (photoBase64.includes(',')) {
+      base64Data = photoBase64.split(',')[1];
+    }
+    if (!base64Data || base64Data.length < 100) {
+      console.error('❌ Invalid base64 data - too short');
+      return false;
+    }
+    const payload = {
+      student_name: studentName,
+      status: status,
+      photo_base64: base64Data
+    };
+    console.log(`📤 Uploading photo for ${studentName} (${status})...`);
+    const response = await fetch(CONFIG.SCAN_PHOTO_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': AppState.token ? `Token ${AppState.token}` : '',
+      },
+      body: JSON.stringify(payload)
+    });
+    if (response.ok) {
+      const result = await response.json();
+      console.log('✅ Scan photo uploaded successfully:', result);
+      return true;
+    } else {
+      const errorText = await response.text();
+      console.warn(`⚠️ Failed to upload scan photo: ${response.status}`);
+      return false;
+    }
+  } catch (error) {
+    console.error('❌ Network error uploading scan photo:', error.message);
+    return false;
+  }
+}
+
+// ============================================
+// SMS NOTIFICATIONS
+// ============================================
+
+async function sendSMSNotifications(phoneNumbers, studentName, parentName, status) {
+  try {
+    if (!phoneNumbers || !Array.isArray(phoneNumbers)) {
+      console.log("📱 No phone numbers provided");
+      return;
+    }
+    const validNumbers = phoneNumbers
+      .filter(num => num && typeof num === 'string')
+      .map(num => num.trim())
+      .filter(num => /^[0-9+-\s()]+$/.test(num) && num.replace(/\D/g, '').length >= 10);
+    if (validNumbers.length === 0) {
+      console.log("📱 No valid phone numbers found");
+      return;
+    }
+    const now = new Date();
+    const phTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }));
+    const hour = phTime.getHours();
+    let greeting = "Good day";
+    let action = "";
+    if (status === "Drop-off") {
+      greeting = hour < 12 ? "Good morning" : "Good day";
+      action = `has been dropped off by ${parentName}`;
+    } else if (status === "Late") {
+      greeting = hour < 12 ? "Good morning" : "Good day";
+      action = `arrived late and was dropped off by ${parentName}`;
+    } else if (status === "Pick-up") {
+      greeting = hour < 18 ? "Good afternoon" : "Good evening";
+      action = `has been picked up by ${parentName}`;
+    } else if (status === "Absent") {
+      action = "was marked as absent";
+    } else {
+      action = `attendance recorded by ${parentName}`;
+    }
+    const message = `${greeting}! ${studentName} ${action}.`;
+    console.log(`📱 Sending SMS to ${validNumbers.length} number(s)`);
+    const payload = {
+      phone_numbers: validNumbers,
+      student_name: studentName,
+      parent_name: parentName,
+      status: status,
+      message: message
+    };
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), CONFIG.SMS_TIMEOUT);
+    const response = await fetch(`${CONFIG.ESP32_IP}/send-sms`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    if (response.ok) {
+      const result = await response.json();
+      console.log(`✅ ESP32 Response:`, result);
+      if (result.sent > 0) {
+        showAlert(`📱 SMS sent to ${result.sent}/${result.total} number(s)`, "success");
+      } else {
+        showAlert(`⚠️ SMS failed: ${result.message || 'Unknown error'}`, "warning");
+      }
+    } else {
+      const errorText = await response.text();
+      console.error(`⚠️ ESP32 Error (${response.status}):`, errorText);
+      showAlert(`⚠️ SMS Error: Check ESP32 connection`, "warning");
+    }
+  } catch (error) {
+    console.error("⚠️ SMS Error:", error);
+    if (error.name === 'AbortError') {
+      showAlert(`❌ ESP32 timeout - check connection`, "danger");
+    } else if (error.message.includes('Failed to fetch')) {
+      showAlert(`❌ Cannot reach ESP32 at ${CONFIG.ESP32_IP}`, "danger");
+    } else {
+      showAlert(`❌ SMS Error: ${error.message}`, "danger");
+    }
+  }
+}
+
+// ============================================
+// SCANNER FUNCTIONS
+// ============================================
+
+async function handleScanResult(scannedData) {
+  console.log("Scanner data:", scannedData);
+  let payload;
+  try {
+    payload = JSON.parse(scannedData);
+  } catch (err) {
+    showAlert("❌ Invalid QR code format (not JSON)", "danger");
+    return;
+  }
+  const lrn = payload.lrn?.trim() || "—";
+  const student = payload.student?.trim() || "Unknown Student";
+  const gender = payload.gender?.trim() || "";
+  const guardian = payload.name?.trim() || "—";
+  const role = payload.role?.trim() || "Guardian";
+  let phoneNumbers = [];
+  if (payload.contacts && Array.isArray(payload.contacts)) {
+    phoneNumbers = payload.contacts;
+  } else if (payload.phone_numbers && Array.isArray(payload.phone_numbers)) {
+    phoneNumbers = payload.phone_numbers;
+  } else if (payload.contact && typeof payload.contact === 'string') {
+    phoneNumbers = [payload.contact.trim()];
+  }
+  const modeToggle = document.getElementById("modeToggle");
+  let mode = modeToggle && modeToggle.checked ? "Drop-off" : "Pick-up";
+  if (mode === "Drop-off" && isLateArrival()) {
+    mode = "Late";
+    showAlert(`⏰ ${student} marked as LATE`, "warning");
+  }
+  const attendancePayload = {
+    student_name: student,
+    qr_data: scannedData,
+    status: mode,
+    session: new Date().getHours() < 12 ? 'AM' : 'PM',
+    date: getTodayDate(),
+    timestamp: new Date().toISOString(),
+    guardian_name: guardian,
+    by_whom: guardian ? `${role}: ${guardian}` : "",
+    student_lrn: lrn,
+    gender: gender
+  };
+  
+  if (AppState.isOnline) {
+    const submitResult = await submitAttendance(student, scannedData, mode);
+    if (submitResult && submitResult.already_exists) {
+      showAlert(`⚠️ ${mode} already recorded for ${student} today`, "warning");
+      console.log('📸 Showing photo notification for duplicate...');
+      await showPhotoCaptureNotification(student);
+      console.log('📸 Attempting to capture photo for duplicate scan...');
+      const photoBase64 = await captureScanPhoto(student);
+      if (photoBase64) {
+        console.log('✅ Photo captured, uploading to backend...');
+        if (AppState.isOnline) {
+          const uploadSuccess = await uploadScanPhoto(photoBase64, student, mode);
+          if (uploadSuccess) {
+            console.log('✅ Scan photo saved to database');
+          } else {
+            await savePhotoOffline(student, photoBase64, mode);
+          }
+        } else {
+          await savePhotoOffline(student, photoBase64, mode);
+        }
+      }
+      if (phoneNumbers.length > 0) {
+        await sendSMSNotifications(phoneNumbers, student, guardian, mode);
+      }
+      return;
+    }
+    if (!submitResult) return;
+    addOrUpdateRow(lrn, student, gender, `${role}: ${guardian}`, mode, nowTimestamp());
+    console.log('📸 Showing photo notification...');
+    await showPhotoCaptureNotification(student);
+    console.log('📸 Attempting to capture photo for scan record...');
+    const photoBase64 = await captureScanPhoto(student);
+    if (photoBase64) {
+      console.log('✅ Photo captured, uploading to backend...');
+      if (AppState.isOnline) {
+        const uploadSuccess = await uploadScanPhoto(photoBase64, student, mode);
+        if (uploadSuccess) {
+          console.log('✅ Scan photo saved to database');
+        } else {
+          console.warn('⚠️ Failed to upload photo online, saving offline...');
+          await savePhotoOffline(student, photoBase64, mode);
+        }
+      } else {
+        console.log('📦 Offline mode - saving photo locally...');
+        await savePhotoOffline(student, photoBase64, mode);
+      }
+    } else {
+      console.warn('⚠️ Photo capture failed, but attendance was recorded');
+    }
+  } else {
+    saveToOfflineQueue(attendancePayload);
+    addOrUpdateRow(lrn, student, gender, `${role}: ${guardian}`, mode, nowTimestamp());
+    showAlert(`📦 ${mode} saved locally (offline) - Will sync when online`, 'warning');
+  }
+  if (guardian && guardian !== "—") {
+    await autoRegisterGuardian(guardian, role, student);
+  }
+  if (phoneNumbers.length > 0) {
+    await sendSMSNotifications(phoneNumbers, student, guardian, mode);
+  }
+}
+
+function initializeScanner() {
+  const scannerInput = document.getElementById("scannerInput");
+  if (!scannerInput) return;
+  scannerInput.addEventListener("input", (e) => {
+    if (!AppState.scannerEnabled) return;
+    const input = e.target.value.trim();
+    if (!input) return;
+    AppState.scanBuffer += input;
+    e.target.value = "";
+    if (AppState.scanTimeout) clearTimeout(AppState.scanTimeout);
+    AppState.scanTimeout = setTimeout(() => {
+      const scannedData = AppState.scanBuffer.trim();
+      if (scannedData) {
+        try {
+          JSON.parse(scannedData);
+          handleScanResult(scannedData);
+        } catch (error) {
+          showAlert('❌ Invalid QR code format', 'danger');
+        }
+      }
+      AppState.scanBuffer = '';
+      if (AppState.scannerEnabled && scannerInput) scannerInput.focus();
+    }, CONFIG.SCAN_BUFFER_TIMEOUT);
+  });
+  scannerInput.addEventListener("keydown", (e) => {
+    if (!AppState.scannerEnabled) return;
+    if (e.key === "Enter" || e.keyCode === 13) {
+      e.preventDefault();
+      if (AppState.scanTimeout) clearTimeout(AppState.scanTimeout);
+      const scannedData = (AppState.scanBuffer + e.target.value).trim();
+      if (scannedData) {
+        try {
+          JSON.parse(scannedData);
+          handleScanResult(scannedData);
+        } catch (error) {
+          showAlert('❌ Invalid QR code format', 'danger');
+        }
+      }
+      AppState.scanBuffer = '';
+      e.target.value = '';
+      setTimeout(() => {
+        if (AppState.scannerEnabled && scannerInput) scannerInput.focus();
+      }, 10);
+    }
+  });
+}
+
+// ============================================
+// SCANNER CONTROLS
+// ============================================
+
+function initializeScannerControls() {
+  const enableScannerBtn = document.getElementById("enableScannerBtn");
+  const disableScannerBtn = document.getElementById("disableScannerBtn");
+  const scannerInput = document.getElementById("scannerInput");
+  const scannerStatus = document.getElementById("scannerStatus");
+  const modeToggle = document.getElementById("modeToggle");
+
+  if (enableScannerBtn) {
+    enableScannerBtn.addEventListener("click", () => {
+      AppState.scannerEnabled = true;
+      enableScannerBtn.classList.add("d-none");
+      if (disableScannerBtn) disableScannerBtn.classList.remove("d-none");
+      if (scannerStatus) scannerStatus.style.display = "block";
+      if (scannerInput) scannerInput.focus();
+      showAlert("📱 Scanner enabled - Ready to scan QR codes", 'success');
+    });
+  }
+
+  if (disableScannerBtn) {
+    disableScannerBtn.addEventListener("click", () => {
+      AppState.scannerEnabled = false;
+      disableScannerBtn.classList.add("d-none");
+      if (enableScannerBtn) enableScannerBtn.classList.remove("d-none");
+      if (scannerStatus) scannerStatus.style.display = "none";
+      if (AppState.scanTimeout) clearTimeout(AppState.scanTimeout);
+      AppState.scanBuffer = '';
+      showAlert("⏹️ Scanner disabled", 'info');
+    });
+  }
+
+  if (modeToggle) {
+    modeToggle.addEventListener("change", (e) => {
+      const label = document.getElementById("modeToggleLabel");
+      if (label) {
+        label.textContent = e.target.checked ? "Drop-off" : "Pick-up";
+        showAlert(`Mode switched to ${label.textContent}`, 'info');
+      }
+    });
+  }
+
+  document.addEventListener("click", () => {
+    if (AppState.scannerEnabled && scannerInput) {
+      setTimeout(() => scannerInput.focus(), 10);
+    }
+  });
+}
+
+// ============================================
+// EDIT STATUS MODAL
+// ============================================
+
+function initializeEditModal() {
+  const saveEditBtn = document.getElementById('saveEditBtn');
+  if (saveEditBtn) {
+    saveEditBtn.addEventListener('click', () => {
+      if (!AppState.currentEditRow) return;
+      const newStatus = document.getElementById('editStatus').value;
+      const oldStatus = AppState.currentEditRow.cells[4].textContent.toLowerCase();
+      decrementCounter(oldStatus);
+      incrementCounter(newStatus);
+      AppState.currentEditRow.cells[4].innerHTML = getStatusBadge(newStatus);
+      AppState.currentEditRow.cells[5].textContent = nowTimestamp();
+      const lrn = AppState.currentEditRow.cells[0].textContent;
+      const student = AppState.currentEditRow.cells[1].textContent;
+      const dataIndex = AppState.attendanceData.findIndex(r => r.lrn === lrn && r.student === student);
+      if (dataIndex !== -1) {
+        AppState.attendanceData[dataIndex].status = newStatus;
+        AppState.attendanceData[dataIndex].timestamp = nowTimestamp();
+      }
+      updatePresentCounters();
+      bootstrap.Modal.getInstance(document.getElementById('editStatusModal')).hide();
+      showAlert(`✅ Status updated to ${newStatus}`, 'success');
+    });
+  }
+}
+
+// ============================================
+// CLASS TIME SETTINGS
+// ============================================
+
+function initializeClassTimeSettings() {
+  const classTimeInput = document.getElementById('classTimeInput');
+  const saveClassTimeBtn = document.getElementById('saveClassTimeBtn');
+  if (classTimeInput) {
+    classTimeInput.value = AppState.classStartTime;
+  }
+  if (saveClassTimeBtn) {
+    saveClassTimeBtn.addEventListener('click', () => {
+      const newTime = classTimeInput.value;
+      if (!newTime) {
+        showAlert('Please enter a valid time', 'warning');
+        return;
+      }
+      AppState.classStartTime = newTime;
+      localStorage.setItem('classStartTime', AppState.classStartTime);
+      displayClassStartTime();
+      bootstrap.Modal.getInstance(document.getElementById('classTimeModal')).hide();
+      showAlert(`✅ Class start time set to ${newTime}`, 'success');
+    });
+  }
+}
+
+// ============================================
+// CLEAR ATTENDANCE & FORCE SYNC
+// ============================================
+
+function initializeControlButtons() {
+  const clearAttendanceBtn = document.getElementById("clearAttendanceBtn");
+  if (clearAttendanceBtn) {
+    clearAttendanceBtn.addEventListener("click", () => {
+      if (confirm("Are you sure you want to clear today's attendance records? This action cannot be undone.")) {
+        const tbody = document.querySelector("#attendanceTable tbody");
+        if (tbody) tbody.innerHTML = "";
+        AppState.attendanceData = [];
+        AppState.counters = { dropOff: 0, pickUp: 0, late: 0, absent: 0 };
+        updatePresentCounters();
+        updateEmptyState();
+        showAlert("Today's attendance records cleared", "warning");
+      }
+    });
+  }
+
+  const forceSyncBtn = document.getElementById('forceSyncBtn');
+  if (forceSyncBtn) {
+    forceSyncBtn.addEventListener('click', () => {
+      if (AppState.isOnline) {
+        syncOfflineData();
+      } else {
+        showAlert('⚠️ Still offline - cannot sync yet', 'warning');
+      }
+    });
+  }
+}
+
+// ============================================
+// QR CODE UPLOAD SCANNER
+// ============================================
+
+function initializeQRUploadScanner() {
+  const qrFileInput = document.getElementById('qrFileInput');
+  if (qrFileInput) {
+    qrFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showAlert('Please upload a valid image file', 'danger');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const uploadedQrImage = new Image();
+        uploadedQrImage.onload = () => {
+          const previewContainer = document.getElementById('qrPreviewContainer');
+          const previewImage = document.getElementById('qrPreviewImage');
+          const processBtn = document.getElementById('processQrBtn');
+          if (previewImage) {
+            previewImage.src = event.target.result;
+          }
+          if (previewContainer) {
+            previewContainer.style.display = 'block';
+          }
+          if (processBtn) {
+            processBtn.disabled = false;
+          }
+          showAlert('✅ Image loaded - Click "Process QR Code" to scan', 'success');
+        };
+        uploadedQrImage.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const processQrBtn = document.getElementById('processQrBtn');
+  if (processQrBtn) {
+    processQrBtn.addEventListener('click', () => {
+      const previewImage = document.getElementById('qrPreviewImage');
+      if (!previewImage || !previewImage.src) {
+        showAlert('No image loaded', 'warning');
+        return;
+      }
+      const canvas = document.getElementById('qrCanvas');
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      const img = new Image();
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        context.drawImage(img, 0, 0);
+        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+        if (typeof jsQR !== 'undefined') {
+          const code = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: "attemptBoth",
+          });
+          if (code && code.data) {
+            handleUploadedQRCodeDetected(code.data);
+          } else {
+            showAlert('❌ No QR code detected in image. Try a clearer image.', 'danger');
+          }
+        } else {
+          showAlert('❌ QR scanner library not loaded', 'danger');
+        }
+      };
+      img.src = previewImage.src;
+    });
+  }
+
+  const qrUploadModal = document.getElementById('qrUploadModal');
+  if (qrUploadModal) {
+    qrUploadModal.addEventListener('hidden.bs.modal', () => {
+      const qrFileInput = document.getElementById('qrFileInput');
+      const previewContainer = document.getElementById('qrPreviewContainer');
+      const scannerResultEl = document.getElementById('uploadScannerResult');
+      const processBtn = document.getElementById('processQrBtn');
+      if (qrFileInput) qrFileInput.value = '';
+      if (previewContainer) previewContainer.style.display = 'none';
+      if (scannerResultEl) scannerResultEl.style.display = 'none';
+      if (processBtn) processBtn.disabled = true;
+    });
+  }
+}
+
+function handleUploadedQRCodeDetected(qrData) {
+  console.log('QR Code detected from upload:', qrData);
+  const scannedDataEl = document.getElementById('uploadScannedData');
+  const scannerResultEl = document.getElementById('uploadScannerResult');
+  if (scannedDataEl) {
+    scannedDataEl.textContent = qrData.substring(0, 50) + (qrData.length > 50 ? '...' : '');
+  }
+  if (scannerResultEl) {
+    scannerResultEl.style.display = 'block';
+  }
+  handleScanResult(qrData);
+  setTimeout(() => {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('qrUploadModal'));
+    if (modal) {
+      modal.hide();
+    }
+  }, 2000);
+}
+
+function initializeGuardianOverlay() {
+  const openGuardianBtn = document.getElementById("openGuardianBtn");
+  const guardianOverlay = document.getElementById("guardianOverlay");
+  const guardianCloseBtn = document.getElementById("guardianCloseBtn");
+  const guardianCancelBtn = document.getElementById("guardianCancelBtn");
+
+  if (openGuardianBtn) {
+    openGuardianBtn.addEventListener("click", () => {
+      if (guardianOverlay) {
+        guardianOverlay.classList.add("active");
+        showAlert("👥 Guardian registration panel opened", "info");
+      }
+    });
+  }
+
+  if (guardianCloseBtn) {
+    guardianCloseBtn.addEventListener("click", () => {
+      if (guardianOverlay) {
+        guardianOverlay.classList.remove("active");
+        // Clean up camera
+        if (AppState.cameraStreams.guardian) {
+          AppState.cameraStreams.guardian.getTracks().forEach(track => track.stop());
+          AppState.cameraStreams.guardian = null;
+        }
+        const camera = document.getElementById("guardianCamera");
+        if (camera) camera.srcObject = null;
+        const preview = document.getElementById("guardianPreview");
+        if (preview) {
+          preview.classList.remove("visible");
+          preview.style.display = 'none';
+          preview.src = '';
+        }
+        const guardianForm = document.getElementById("guardianForm");
+        if (guardianForm) guardianForm.reset();
+        AppState.guardianCapturedPhoto = null;
+      }
+    });
+  }
+
+  if (guardianCancelBtn) {
+    guardianCancelBtn.addEventListener("click", () => {
+      if (guardianOverlay) {
+        guardianOverlay.classList.remove("active");
+        // Same cleanup as close button
+        if (AppState.cameraStreams.guardian) {
+          AppState.cameraStreams.guardian.getTracks().forEach(track => track.stop());
+          AppState.cameraStreams.guardian = null;
+        }
+        const camera = document.getElementById("guardianCamera");
+        if (camera) camera.srcObject = null;
+        const preview = document.getElementById("guardianPreview");
+        if (preview) {
+          preview.classList.remove("visible");
+          preview.style.display = 'none';
+          preview.src = '';
+        }
+        const guardianForm = document.getElementById("guardianForm");
+        if (guardianForm) guardianForm.reset();
+        AppState.guardianCapturedPhoto = null;
+      }
+    });
+  }
+}
+
+// ============================================
+// GUARDIAN CAMERA & REGISTRATION
+// ============================================
+
+function initializeGuardianCamera() {
+  const guardianModal = document.getElementById("guardianModal");
+  const camera = document.getElementById("guardianCamera");
+  const preview = document.getElementById("guardianPreview");
+  const startCameraBtn = document.getElementById("startCameraBtn");
+  const captureBtn = document.getElementById("captureBtn");
+  const retakeBtn = document.getElementById("retakeBtn");
+
+  if (startCameraBtn) {
+    startCameraBtn.addEventListener("click", async () => {
+      try {
+        AppState.cameraStreams.guardian = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            facingMode: 'user'
+          }
+        });
+        if (camera) {
+          camera.srcObject = AppState.cameraStreams.guardian;
+          camera.addEventListener("loadedmetadata", () => {
+            camera.play();
+            if (captureBtn) captureBtn.disabled = false;
+            startCameraBtn.style.display = 'none';
+            showAlert("📷 Camera ready for capture", 'success');
+          }, { once: true });
+        }
+      } catch (err) {
+        console.error("Camera error:", err);
+        showAlert(`❌ Camera access denied: ${err.message}`, 'danger');
+      }
+    });
+  }
+
+  if (captureBtn) {
+    captureBtn.addEventListener("click", () => {
+      if (!camera || !camera.videoWidth) {
+        showAlert("❌ Camera not ready", 'danger');
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = camera.videoWidth;
+      canvas.height = camera.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(camera, 0, 0, canvas.width, canvas.height);
+      AppState.guardianCapturedPhoto = canvas.toDataURL("image/jpeg", 0.7);
+      if (preview) {
+        preview.src = AppState.guardianCapturedPhoto;
+        preview.style.display = 'block';
+        preview.classList.add("visible");
+      }
+      if (AppState.cameraStreams.guardian) {
+        AppState.cameraStreams.guardian.getTracks().forEach(track => track.stop());
+        AppState.cameraStreams.guardian = null;
+      }
+      if (camera) {
+        camera.srcObject = null;
+      }
+      captureBtn.style.display = 'none';
+      if (retakeBtn) retakeBtn.style.display = 'inline-block';
+      showAlert("📸 Photo captured successfully", 'success');
+    });
+  }
+
+  if (retakeBtn) {
+    retakeBtn.addEventListener("click", () => {
+      if (preview) {
+        preview.classList.remove("visible");
+        preview.style.display = 'none';
+        preview.src = '';
+      }
+      AppState.guardianCapturedPhoto = null;
+      if (captureBtn) captureBtn.style.display = 'inline-block';
+      retakeBtn.style.display = 'none';
+      if (startCameraBtn) startCameraBtn.style.display = 'inline-block';
+    });
+  }
+
+  if (guardianModal) {
+    guardianModal.addEventListener("hidden.bs.modal", () => {
+      if (AppState.cameraStreams.guardian) {
+        AppState.cameraStreams.guardian.getTracks().forEach(track => track.stop());
+        AppState.cameraStreams.guardian = null;
+      }
+      if (camera) camera.srcObject = null;
+      if (preview) {
+        preview.classList.remove("visible");
+        preview.style.display = 'none';
+        preview.src = '';
+      }
+      if (captureBtn) {
+        captureBtn.disabled = true;
+        captureBtn.style.display = 'inline-block';
+      }
+      if (startCameraBtn) startCameraBtn.style.display = 'inline-block';
+      if (retakeBtn) retakeBtn.style.display = 'none';
+      AppState.guardianCapturedPhoto = null;
+      const guardianForm = document.getElementById("guardianForm");
+      if (guardianForm) guardianForm.reset();
+    });
+  }
+}
+
+function initializeGuardianRegistration() {
+  const saveGuardianBtn = document.getElementById("saveGuardianBtn");
+  if (saveGuardianBtn) {
+    saveGuardianBtn.addEventListener("click", async () => {
+      const name = document.getElementById("guardianName")?.value.trim();
+      const age = document.getElementById("guardianAge")?.value;
+      const address = document.getElementById("guardianAddress")?.value.trim();
+      const relationship = document.getElementById("guardianRelationship")?.value;
+      const contact = document.getElementById("guardianContact")?.value.trim();
+      const student = document.getElementById("guardianStudent")?.value.trim();
+      if (!name || !age || !student) {
+        showAlert("Please fill in all required fields (Name, Age, Student)", 'danger');
+        return;
+      }
+      if (age < 18 || age > 100) {
+        showAlert("Age must be between 18 and 100", 'danger');
+        return;
+      }
+      try {
+        saveGuardianBtn.disabled = true;
+        saveGuardianBtn.innerHTML = '⏳ Saving...';
+        const payload = { 
+          name, 
+          age: parseInt(age),
+          address: address || "",
+          relationship: relationship || "",
+          contact: contact || "",
+          student_name: student
+        };
+        if (AppState.guardianCapturedPhoto) {
+          let base64Data = AppState.guardianCapturedPhoto;
+          if (base64Data.includes(',')) {
+            base64Data = base64Data.split(',')[1];
+          }
+          if (base64Data && base64Data.length > 100) {
+            payload.photo_base64 = base64Data;
+            console.log(`📸 Including photo in payload (${Math.round(base64Data.length / 1024)}KB)`);
+          } else {
+            console.warn('⚠️ Invalid photo data, skipping');
+          }
+        }
+        console.log('📤 Sending guardian registration:', {
+          ...payload,
+          photo_base64: payload.photo_base64 ? `[${Math.round(payload.photo_base64.length / 1024)}KB base64 data]` : 'none'
+        });
+        const response = await fetch(CONFIG.GUARDIAN_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": AppState.token ? `Token ${AppState.token}` : "",
+          },
+          body: JSON.stringify(payload),
+        });
+        if (response.status === 401) {
+          showAlert("⚠️ Session expired. Please log in again.", "danger");
+          localStorage.removeItem("authToken");
+          setTimeout(() => {
+            window.location.href = "teacher-login.html";
+          }, 2000);
+          return;
+        }
+        if (response.ok) {
+          const result = await response.json();
+          console.log("✅ Guardian registered:", result);
+          const photoStatus = result.data?.photo_base64 ? " (with photo)" : "";
+          showAlert(`✅ Guardian ${name} registered successfully for ${student}${photoStatus}`, "success");
+          const guardianModal = document.getElementById("guardianModal");
+          if (guardianModal && typeof bootstrap !== 'undefined') {
+            bootstrap.Modal.getInstance(guardianModal)?.hide();
+          }
+          const guardianForm = document.getElementById("guardianForm");
+          if (guardianForm) guardianForm.reset();
+          AppState.guardianCapturedPhoto = null;
+          const preview = document.getElementById("guardianPreview");
+          if (preview) {
+            preview.style.display = 'none';
+            preview.src = '';
+          }
+        } else {
+          const errorText = await response.text();
+          console.error("❌ Error registering guardian:", errorText);
+          let errorMessage = "Error registering guardian";
+          try {
+            const errorJson = JSON.parse(errorText);
+            console.error("📋 Server validation errors:", errorJson);
+            errorMessage = errorJson.error || errorJson.detail || JSON.stringify(errorJson);
+          } catch (e) {
+            errorMessage = errorText.substring(0, 100);
+          }
+          showAlert(`❌ ${errorMessage}`, 'danger');
+        }
+      } catch (err) {
+        console.error("⚠️ Network error:", err);
+        showAlert(`Network error: ${err.message}`, 'danger');
+      } finally {
+        saveGuardianBtn.disabled = false;
+        saveGuardianBtn.innerHTML = '✅ Save Guardian';
+      }
+    });
+  }
+}
+
+// ============================================
+// LOGOUT
+// ============================================
+
+function initializeLogout() {
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      if (!confirm('Are you sure you want to logout?')) return;
+      
+      // Stop all camera streams
+      stopScanCamera();
+      if (AppState.cameraStreams.guardian) {
+        AppState.cameraStreams.guardian.getTracks().forEach(track => track.stop());
+        AppState.cameraStreams.guardian = null;
+      }
+      
+      // Clear authentication
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('teacherId');
+      
+      // Optional: Clear offline queue
+      if (AppState.offlineQueue.length > 0) {
+        const clearOffline = confirm(
+          `You have ${AppState.offlineQueue.length} unsynced records. Clear them?`
+        );
+        if (clearOffline) {
+          localStorage.removeItem('offlineAttendanceQueue');
+        }
+      }
+      
+      showAlert('👋 Logged out successfully', 'info');
+      
+      // Redirect to login page
+      setTimeout(() => {
+        window.location.href = 'login_dashboard.html';
+      }, 1000);
+    });
+  }
+}
+
+// ============================================
+// CLEANUP ON PAGE UNLOAD
+// ============================================
+
+function initializeCleanup() {
+  window.addEventListener('beforeunload', () => {
+    // Stop all camera streams
+    Object.values(AppState.cameraStreams).forEach(stream => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    });
+    
+    // Save any pending state
+    localStorage.setItem('offlineAttendanceQueue', JSON.stringify(AppState.offlineQueue));
+  });
+}
+
+// ============================================
+// PRIVACY NOTICE & INACTIVITY MANAGEMENT
+// ============================================
+
+const INACTIVITY_TIMEOUT = 1 * 60 * 1000; // 1 minute
+let inactivityTimer = null;
+let lastActivityTime = Date.now();
+
+function showPrivacyNotice() {
+  const privacyOverlay = document.getElementById('privacyNoticeOverlay');
+  if (privacyOverlay) {
+    privacyOverlay.style.display = 'flex';
+    privacyOverlay.style.animation = 'fadeIn 0.5s ease-out';
+    console.log('🔒 Privacy notice displayed');
+  }
+}
+
+function hidePrivacyNotice() {
+  const privacyOverlay = document.getElementById('privacyNoticeOverlay');
+  if (privacyOverlay) {
+    privacyOverlay.style.animation = 'fadeOut 0.5s ease-out';
+    setTimeout(() => {
+      privacyOverlay.style.display = 'none';
+    }, 500);
+  }
+}
+
+function resetInactivityTimer() {
+  lastActivityTime = Date.now();
+  if (inactivityTimer) {
+    clearTimeout(inactivityTimer);
+  }
+  inactivityTimer = setTimeout(() => {
+    console.log('⏰ Inactivity detected - Showing privacy notice');
+    showPrivacyNotice();
+    showAlert('⚠️ Kiosk has been inactive. Please review privacy notice.', 'warning');
+  }, INACTIVITY_TIMEOUT);
+}
+
+function initializePrivacyNotice() {
+  const acceptBtn = document.getElementById('acceptPrivacyBtn');
+
+  // Always show privacy notice on page load
+  showPrivacyNotice();
+
+  if (acceptBtn) {
+    acceptBtn.addEventListener('click', () => {
+      hidePrivacyNotice();
+      showAlert('✅ Privacy notice accepted', 'success');
+      resetInactivityTimer();
+    });
+  }
+
+  // Activity event listeners
+  const activityEvents = [
+    'mousedown', 'mousemove', 'keypress', 'scroll', 
+    'touchstart', 'click', 'input', 'change'
+  ];
+  activityEvents.forEach(event => {
+    document.addEventListener(event, () => {
+      const privacyOverlay = document.getElementById('privacyNoticeOverlay');
+      if (privacyOverlay && privacyOverlay.style.display === 'none') {
+        resetInactivityTimer();
+      }
+    }, true);
+  });
+
+  // Debug log every 15 seconds
+  setInterval(() => {
+    const timeSinceLastActivity = Date.now() - lastActivityTime;
+    const secondsInactive = Math.floor(timeSinceLastActivity / 1000);
+    if (secondsInactive > 0 && secondsInactive % 15 === 0) {
+      console.log(`⏱️ Inactive for ${secondsInactive} second(s)`);
+    }
+  }, 15000);
+}
+
+// ============================================
+// NETWORK EVENT LISTENERS
+// ============================================
+
+window.addEventListener('online', () => {
+  AppState.isOnline = true;
+  showAlert('✅ Connection restored - Syncing offline data...', 'success');
+  syncOfflineData();
+  syncOfflinePhotos();
+});
+
+window.addEventListener('offline', () => {
+  AppState.isOnline = false;
+  showAlert('⚠️ No internet - Records will be saved locally', 'warning');
+  updateSyncStatus();
+});
+
+// ============================================
+// EXPOSE GLOBAL FUNCTIONS
+// ============================================
+
+window.removeRow = removeRow;
+window.editRow = editRow;
+window.handleUploadedQRCodeDetected = handleUploadedQRCodeDetected;
+
+// ============================================
+// MAIN INITIALIZATION
+// ============================================
+
+document.addEventListener("DOMContentLoaded", async () => {
+  console.log("🚀 ChildTrack Dashboard Initializing...");
+  
+  // CRITICAL: Fetch teacher info FIRST before anything else
+  await fetchTeacherInfo();
+  
+  // If no valid teacher ID, redirect to login
+  if (!AppState.teacherId) {
+    showAlert("❌ Please log in to continue", "danger");
+    setTimeout(() => {
+      window.location.href = 'login_dashboard.html';
+    }, 2000);
+    return;
+  }
+  
+  // Display current information
+  displayCurrentDate();
+  displayClassStartTime();
+  updateEmptyState();
+  
+  // Load stored data
+  updateSyncStatus();
+  
+  // Initialize all modules
+  initializeScanner();
+  initializeScannerControls();
+  initializeEditModal();
+  initializeClassTimeSettings();
+  initializeControlButtons();
+  initializeQRUploadScanner();
+  initializeGuardianCamera();
+  initializeGuardianOverlay(); 
+  initializeGuardianRegistration();
+  initializeLogout();
+  initializeCleanup();
+  initializePrivacyNotice();
+  
+  // Initialize scan camera for photo capture
+  initScanCamera();
+  
+  // Try to sync offline data on load
+  if (AppState.isOnline && AppState.offlineQueue.length > 0) {
+    setTimeout(() => syncOfflineData(), 2000);
+  }
+  
+  // Fetch attendance if authenticated
+  if (AppState.token) {
+    fetchAttendance();
+    showAlert("✅ ChildTrack Dashboard loaded", "success");
+  } else {
+    showAlert("⚠️ Not logged in - some features disabled", "warning");
+  }
+  
+  console.log("✅ ChildTrack Dashboard Initialized");
+});
+
+console.log("📦 ChildTrack Script Loaded Successfully");
+</script>
+</body>
+</html>
